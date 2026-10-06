@@ -1,0 +1,13 @@
+# Production reverse proxy. Caddy automatically gets and renews a free
+# Let's Encrypt certificate and redirects all HTTP traffic to HTTPS.
+# Replace example.com with the real domain once it is bought and its DNS
+# A/AAAA records point at the server.
+
+example.com, www.example.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+
+	header {
+		-Server
+	}
+}

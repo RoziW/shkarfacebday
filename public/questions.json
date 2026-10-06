@@ -1,0 +1,37 @@
+[
+  {
+    "q": "PLACEHOLDER 1: What is Shkar's favourite deployment day?",
+    "options": ["Monday", "Friday at 4:59 PM", "Never, everything is CI/CD", "Whenever the pipeline is green"],
+    "answer": 3
+  },
+  {
+    "q": "PLACEHOLDER 2: Which game would Shkar pick for a Friday night?",
+    "options": ["Resident Evil", "Red Dead Redemption", "FIFA", "All three, back to back"],
+    "answer": 3
+  },
+  {
+    "q": "PLACEHOLDER 3: What does Shkar say when the build fails?",
+    "options": ["Check the logs", "Did you try restarting it?", "It works on my machine", "Let's fix it together"],
+    "answer": 3
+  },
+  {
+    "q": "PLACEHOLDER 4: Question four goes here",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": 0
+  },
+  {
+    "q": "PLACEHOLDER 5: Question five goes here",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": 0
+  },
+  {
+    "q": "PLACEHOLDER 6: Question six goes here",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": 0
+  },
+  {
+    "q": "PLACEHOLDER 7: Question seven goes here",
+    "options": ["Option A", "Option B", "Option C", "Option D"],
+    "answer": 0
+  }
+]
