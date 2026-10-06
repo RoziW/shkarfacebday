@@ -80,7 +80,7 @@ if (!reduceMotion) {
 
 /* ---------- Trivia ---------- */
 // The questions arrive without their answers. Each pick is sent to the server,
-// which only says whether it was right, so the answers never reach the browser.
+// and only then does it send back the verdict, the right answer and its comment.
 const $ = (id) => document.getElementById(id);
 const panels = { start: $("trivia-start"), q: $("trivia-q"), end: $("trivia-end") };
 const triviaBox = $("trivia-box"), statusBox = document.querySelector(".trivia-status");
@@ -135,6 +135,13 @@ function renderQuestion() {
   $("trivia-num").textContent = pad(index + 1);
   $("trivia-of").textContent = `/${pad(questions.length)}`;
   $("trivia-question").textContent = q.q;
+  $("trivia-aside").textContent = q.aside || "";
+  $("trivia-aside").hidden = !q.aside;
+  $("trivia-hint").hidden = !q.multi;
+  $("trivia-note").hidden = true;
+  const lock = $("trivia-lock");
+  lock.hidden = !q.multi;
+  lock.disabled = true;
   const box = $("trivia-options");
   box.classList.remove("locked");
   box.replaceChildren(...q.options.map((text, i) => {
@@ -144,7 +151,8 @@ function renderQuestion() {
     key.textContent = "ABCDEF"[i];
     label.textContent = text;
     btn.append(key, label);
-    btn.addEventListener("click", () => answer(i));
+    if (q.multi) btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", () => choose(i));
     return btn;
   }));
   const verdict = $("trivia-verdict");
@@ -154,35 +162,63 @@ function renderQuestion() {
   [...$("trivia-pips").children].forEach((pip, i) => pip.classList.toggle("now", i === index));
 }
 
-async function answer(choice) {
+// One pick answers straight away. Where several options may be picked, a click
+// toggles the option and LOCK IN submits the selection.
+function choose(i) {
+  if (busy || answered) return;
+  if (!questions[index].multi) { answer([i]); return; }
+  const btn = $("trivia-options").children[i];
+  btn.setAttribute("aria-pressed", String(btn.classList.toggle("picked")));
+  $("trivia-lock").disabled = !$("trivia-options").querySelector(".picked");
+}
+
+function lockIn() {
+  const picks = [...$("trivia-options").children].flatMap((b, i) => (b.classList.contains("picked") ? [i] : []));
+  if (picks.length) answer(picks);
+}
+
+async function answer(picks) {
   if (busy || answered) return;
   busy = true;
-  const box = $("trivia-options"), buttons = [...box.children], verdict = $("trivia-verdict");
+  const q = questions[index];
+  const box = $("trivia-options"), buttons = [...box.children], verdict = $("trivia-verdict"), lock = $("trivia-lock");
   buttons.forEach((b) => { b.disabled = true; });
+  lock.disabled = true;
   box.classList.add("locked");
-  buttons[choice].classList.add("picked", "pending");
+  picks.forEach((i) => buttons[i].classList.add("picked", "pending"));
 
-  let correct;
+  let result;
   try {
     const res = await fetch("/api/trivia/check", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question: index, choice }),
+      body: JSON.stringify({ question: index, choice: q.multi ? picks : picks[0] }),
     });
     if (!res.ok) throw new Error("check failed");
-    ({ correct } = await res.json());
+    result = await res.json();
   } catch {
     verdict.textContent = "Lost the connection. Pick again.";
-    buttons.forEach((b) => { b.disabled = false; b.classList.remove("picked", "pending"); });
+    buttons.forEach((b, i) => {
+      b.disabled = false;
+      b.classList.remove("pending");
+      if (!q.multi) b.classList.remove("picked");
+    });
+    lock.disabled = !q.multi || !picks.length;
     box.classList.remove("locked");
     busy = false;
     return;
   }
 
+  const { correct, answer: right, note } = result;
   busy = false;
   answered = true;
-  buttons[choice].classList.remove("pending");
-  buttons[choice].classList.add(correct ? "right" : "wrong");
+  lock.hidden = true;
+  buttons.forEach((b, i) => {
+    b.classList.remove("pending");
+    if (correct && picks.includes(i)) b.classList.add("right");
+    else if (right.includes(i)) b.classList.add("answer");
+    else if (picks.includes(i)) b.classList.add("wrong");
+  });
   if (correct) score++; else misses++;
   const pip = $("trivia-pips").children[index];
   pip.classList.remove("now");
@@ -191,6 +227,8 @@ async function answer(choice) {
   setCondition();
   verdict.textContent = pick(correct ? VERDICTS.right : VERDICTS.wrong);
   verdict.classList.add(correct ? "right" : "wrong");
+  $("trivia-note").textContent = note;
+  $("trivia-note").hidden = !note;
   const next = $("trivia-next");
   next.textContent = index === questions.length - 1 ? "RESULTS ▸" : "NEXT ▸";
   next.hidden = false;
@@ -232,6 +270,7 @@ $("trivia-go").addEventListener("click", () => {
   renderQuestion();
   show("q");
 });
+$("trivia-lock").addEventListener("click", lockIn);
 $("trivia-next").addEventListener("click", () => {
   index++;
   if (index < questions.length) renderQuestion();
@@ -243,13 +282,14 @@ $("trivia-again").addEventListener("click", () => {
   $("trivia-pips").replaceChildren();
   show("start");
 });
-// A-D or 1-4 on the keyboard, while the question is on screen.
+// A-D or 1-4 on the keyboard (and Enter to lock in), while the question is on screen.
 document.addEventListener("keydown", (e) => {
   if (panels.q.hidden || busy || answered || e.ctrlKey || e.metaKey || e.altKey) return;
   const rect = triviaBox.getBoundingClientRect();
   if (rect.bottom < 0 || rect.top > window.innerHeight) return;
   const i = "abcd".indexOf(e.key.toLowerCase()) >= 0 ? "abcd".indexOf(e.key.toLowerCase()) : "1234".indexOf(e.key);
-  if (i >= 0 && i < questions[index].options.length) answer(i);
+  if (i >= 0 && i < questions[index].options.length) choose(i);
+  else if (e.key === "Enter" && questions[index].multi && !e.target.closest("button")) lockIn();
 });
 
 /* ---------- confetti ---------- */

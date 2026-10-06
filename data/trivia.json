@@ -1,27 +1,33 @@
 [
   {
-    "q": "PLACEHOLDER 1: What is Shkar's favourite deployment day?",
-    "options": ["Monday", "Friday at 4:59 PM", "Never, everything is CI/CD", "Whenever the pipeline is green"],
-    "answer": 3
+    "q": "How many modes does Noori have?",
+    "options": ["1", "3", "2", "He's not an AI, what do you mean?"],
+    "answer": 2,
+    "note": "2. Noori only had 2 modes: family and work. No in between."
   },
   {
-    "q": "PLACEHOLDER 2: Which game would Shkar pick for a Friday night?",
-    "options": ["Resident Evil", "Until Dawn", "FIFA", "All three, back to back"],
-    "answer": 3
+    "q": "We all know Noori has previously dabbled in a bit of game development. What year did he make a game that was inspired by Resident Evil and had almost the same quality as it? Although, he never published it.",
+    "aside": "(Yes, we know that's a super niche question, but whatever, we wanted to include it.)",
+    "options": ["2020", "2017", "2014", "2019"],
+    "answer": 1,
+    "note": "2017. The guy is just cool, what can I say?"
   },
   {
-    "q": "PLACEHOLDER 3: What does Shkar say when the build fails?",
-    "options": ["Check the logs", "Did you try restarting it?", "It works on my machine", "Let's fix it together"],
-    "answer": 3
+    "q": "What game is Noori good at?",
+    "options": ["Chess", "Monopoly", "Sushi", "Vatican"],
+    "answer": [0, 1, 2, 3],
+    "note": "All of them. The guy is competitive, has to win everything."
   },
   {
-    "q": "PLACEHOLDER 4: Question four goes here",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "answer": 0
+    "q": "Who does Noori hang around with the most?",
+    "options": ["The dev team lead", "The media team lead", "The DevOps team lead", "The NOC/SOC team lead"],
+    "answer": 3,
+    "note": "The NOC/SOC team lead. Bas frya akawe blle achm bolai kak samal!! Sorry przha, u were a close 3rd 👀"
   },
   {
-    "q": "PLACEHOLDER 5: Question five goes here",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "answer": 0
+    "q": "When did Noori make his first ever git commit?",
+    "options": ["2013", "2009", "2010", "2011"],
+    "answer": 3,
+    "note": "2011. The guy was 14, y'all. How the hell did he even find out about GitHub's existence???"
   }
 ]

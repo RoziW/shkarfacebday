@@ -273,8 +273,14 @@
       <div id="trivia-q" class="trivia-panel" hidden>
         <p class="trivia-count" aria-hidden="true"><span id="trivia-num">01</span><i id="trivia-of">/05</i></p>
         <p class="trivia-prompt" id="trivia-question"></p>
+        <p class="trivia-aside" id="trivia-aside" hidden></p>
+        <p class="trivia-hint" id="trivia-hint" hidden>Pick as many as you like, then lock in.</p>
         <div class="trivia-options" id="trivia-options"></div>
-        <p class="trivia-verdict" id="trivia-verdict" role="status"></p>
+        <button type="button" class="trivia-btn" id="trivia-lock" hidden>LOCK IN ▸</button>
+        <div role="status">
+          <p class="trivia-verdict" id="trivia-verdict"></p>
+          <p class="trivia-note" id="trivia-note" hidden></p>
+        </div>
         <button type="button" class="trivia-btn" id="trivia-next" hidden>NEXT ▸</button>
       </div>
 

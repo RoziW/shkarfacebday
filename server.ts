@@ -84,11 +84,18 @@ const DECOYS: Record<string, string> = {
   "/robots.txt": "User-agent: *\nDisallow: /\n# Humans snooping around: also disallowed. (Why are you snooping around?)\n",
 };
 
+type TriviaItem = { q: string; aside?: string; options: string[]; answer: number | number[]; note?: string };
+const TRIVIA = trivia as TriviaItem[];
+
 function triviaQuestions() {
-  // Only the question text and options go out. The "answer" field is a decoy.
-  return trivia.map(({ q, options }) => ({ q, options, answer: "Nice try. Ask Shkar." }));
+  // Only the question text and options go out. `multi` says several options may be picked,
+  // not which ones. The "answer" field is a decoy.
+  return TRIVIA.map(({ q, aside, options, answer }) => ({
+    q, aside, options, multi: Array.isArray(answer), answer: "Nice try. Ask Shkar.",
+  }));
 }
 
+// The right answer and its comment are only sent back after a pick has been submitted.
 async function checkAnswer(req: Request): Promise<Response> {
   if (Number(req.headers.get("content-length") ?? 0) > 256) return json({ error: "Too large" }, 413);
   let body: unknown;
@@ -100,11 +107,18 @@ async function checkAnswer(req: Request): Promise<Response> {
     return json({ error: "Bad request" }, 400);
   }
   const { question, choice } = (body ?? {}) as { question?: unknown; choice?: unknown };
-  if (!Number.isInteger(question) || !Number.isInteger(choice)) return json({ error: "Bad request" }, 400);
-  const item = trivia[question as number];
-  if (!item || (choice as number) < 0 || (choice as number) >= item.options.length) return json({ error: "Bad request" }, 400);
-  // Says only whether this pick was right. The correct option is never revealed.
-  return json({ correct: item.answer === choice });
+  const item = Number.isInteger(question) ? TRIVIA[question as number] : undefined;
+  if (!item) return json({ error: "Bad request" }, 400);
+
+  const picked = Array.isArray(choice) ? choice : [choice];
+  const valid = picked.length > 0 && picked.length <= item.options.length
+    && picked.every((c) => Number.isInteger(c) && c >= 0 && c < item.options.length)
+    && new Set(picked).size === picked.length;
+  if (!valid) return json({ error: "Bad request" }, 400);
+
+  const answer = Array.isArray(item.answer) ? item.answer : [item.answer];
+  const correct = picked.length === answer.length && answer.every((a) => picked.includes(a));
+  return json({ correct, answer, note: item.note ?? "" });
 }
 
 const server = Bun.serve({
