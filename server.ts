@@ -1,5 +1,7 @@
 import { file } from "bun";
 import { join, normalize, extname } from "node:path";
+// Server-side only: this file holds the correct answers and is never sent to the browser.
+import trivia from "./data/trivia.json";
 
 const PUBLIC_DIR = join(import.meta.dir, "public");
 const PORT = Number(process.env.PORT ?? 3000);
@@ -33,6 +35,7 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   "Cross-Origin-Opener-Policy": "same-origin",
   "Cross-Origin-Resource-Policy": "same-origin",
+  "X-Whatcha-Looking-For": "The trivia answers are not in the headers either.",
 };
 
 const CACHEABLE = new Set([".png", ".jpg", ".jpeg", ".webp", ".svg", ".woff2"]);
@@ -64,15 +67,65 @@ async function serveStatic(pathname: string): Promise<Response> {
   return respond(asset, 200, { "Cache-Control": cache });
 }
 
+function json(data: unknown, status = 200) {
+  return respond(JSON.stringify(data), status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+}
+
+// Jokes for anyone probing the usual places. None of these paths hold anything real.
+const DECOYS: Record<string, string> = {
+  "/.env": "NICE_TRY=true\nPASSWORD=hunter2\nTRIVIA_ANSWERS=ask-shkar\n# Shkar taught us never to commit secrets. Happy hunting.\n",
+  "/.git/config": "[core]\n\tsnooping = true\n[remote \"origin\"]\n\turl = https://example.com/nice-try.git\n",
+  "/admin": "There is no admin panel. It is a birthday card.\n",
+  "/wp-admin": "This is not WordPress. Shkar would never.\n",
+  "/wp-login.php": "This is not WordPress. Shkar would never.\n",
+  "/answers": "Whatcha looking for?\n",
+  "/answers.json": "Whatcha looking for?\n",
+  "/questions.json": "The answers moved out. They did not leave a forwarding address.\n",
+  "/robots.txt": "User-agent: *\nDisallow: /\n# Humans snooping around: also disallowed. (Why are you snooping around?)\n",
+};
+
+function triviaQuestions() {
+  // Only the question text and options go out. The "answer" field is a decoy.
+  return trivia.map(({ q, options }) => ({ q, options, answer: "Nice try. Ask Shkar." }));
+}
+
+async function checkAnswer(req: Request): Promise<Response> {
+  if (Number(req.headers.get("content-length") ?? 0) > 256) return json({ error: "Too large" }, 413);
+  let body: unknown;
+  try {
+    const text = await req.text();
+    if (text.length > 256) return json({ error: "Too large" }, 413);
+    body = JSON.parse(text);
+  } catch {
+    return json({ error: "Bad request" }, 400);
+  }
+  const { question, choice } = (body ?? {}) as { question?: unknown; choice?: unknown };
+  if (!Number.isInteger(question) || !Number.isInteger(choice)) return json({ error: "Bad request" }, 400);
+  const item = trivia[question as number];
+  if (!item || (choice as number) < 0 || (choice as number) >= item.options.length) return json({ error: "Bad request" }, 400);
+  // Says only whether this pick was right. The correct option is never revealed.
+  return json({ correct: item.answer === choice });
+}
+
 const server = Bun.serve({
   port: PORT,
   hostname: HOST,
   tls,
   async fetch(req) {
+    const { pathname } = new URL(req.url);
+    if (pathname === "/api/trivia/check") {
+      if (req.method !== "POST") return respond("Method not allowed", 405, { Allow: "POST" });
+      return checkAnswer(req);
+    }
     if (req.method !== "GET" && req.method !== "HEAD") {
       return respond("Method not allowed", 405, { Allow: "GET, HEAD" });
     }
-    return serveStatic(new URL(req.url).pathname);
+    if (pathname === "/api/trivia") return json(triviaQuestions());
+    if (pathname === "/api/trivia/answers") {
+      return json({ error: "I'm a teapot", hint: "The answers are checked on the server. Why are you snooping around?" }, 418);
+    }
+    if (pathname in DECOYS) return respond(DECOYS[pathname], 200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+    return serveStatic(pathname);
   },
   error() {
     return respond("Internal error", 500);

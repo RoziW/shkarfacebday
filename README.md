@@ -15,10 +15,18 @@ bun run dev   # http://localhost:3000, reloads on change
 
 | What | Where |
 | --- | --- |
-| Trivia questions (5) | `public/questions.json`. `answer` is the index of the correct option, starting at 0 |
+| Trivia questions (5) | `data/trivia.json`. `answer` is the index of the correct option, starting at 0. Restart the server after editing |
 | His photo | Replace `public/img/shkar.png` (keep the name, or update `index.html`) |
 | Personal notes | The `FILES` section in `public/index.html` |
 | Card stats, Until Dawn section text | `public/index.html` |
+
+## Trivia answers stay on the server
+
+`data/trivia.json` is outside `public/`, so it is never served. The browser gets the questions and options from `GET /api/trivia` (the `answer` field in that response is a decoy). Each pick is sent to `POST /api/trivia/check`, which replies only `{"correct": true}` or `{"correct": false}` and never says which option was right.
+
+Someone can still learn the answers by playing and guessing, as with any quiz.
+
+There are also a few jokes for people who go looking: console messages, a note that pops up when the inspector shortcuts are used, HTML comments, and decoy paths such as `/.env` and `/api/trivia/answers`.
 
 ## Security
 

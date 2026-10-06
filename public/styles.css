@@ -1,3 +1,4 @@
+/* Whatcha looking for? It is only styles in here. The trivia answers live on the server. */
 /* ---------- base ---------- */
 :root {
   --blood: #b3121b;
@@ -140,6 +141,12 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 .t-loss svg { fill: #8a5a2b; }
 .t-guidance svg { fill: #e7c64a; }
 .t-fortune svg { fill: #f4f6f8; }
+.ud-found { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 1.5rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid rgba(169,207,224,.18); background: radial-gradient(ellipse at 22% 50%, rgba(120,190,230,.12), transparent 60%), rgba(0,0,0,.35); }
+.ud-totem { width: 10.5rem; aspect-ratio: 3 / 5; flex: none; filter: drop-shadow(0 0 22px rgba(140,200,235,.35)) drop-shadow(0 14px 10px rgba(0,0,0,.6)); }
+.ud-found-text { flex: 1 1 12rem; }
+.ud-found-label { margin: 0; letter-spacing: .35em; font-size: .8rem; color: #8fa6b5; }
+.ud-found-name { margin: .2rem 0 .5rem; font-family: var(--f-dawn); font-size: 1.8rem; letter-spacing: .3em; color: #f4f6f8; }
+.ud-found-desc { margin: 0; font-family: var(--f-re); color: #9fb3c0; font-size: .92rem; }
 .ud-end { text-align: center; position: relative; margin: 3.5rem 0 0; font-family: var(--f-dawn); letter-spacing: .25em; color: #eef5f9; font-size: clamp(1rem, 3vw, 1.4rem); }
 .ud-end span { display: block; font-family: var(--f-re); letter-spacing: .03em; color: #8fa6b5; font-size: .9rem; margin-top: .5rem; }
 
@@ -219,6 +226,8 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 .gh-term-bar span { margin-left: .5rem; }
 .gh-term pre { margin: 0; padding: 1rem; overflow-x: auto; font-family: var(--f-mono); font-size: .85rem; line-height: 1.7; }
 .gh-term .h { color: #e3b341; } .gh-term .b { color: #4493f8; }
+.gh-file .gh-term-bar b { color: var(--gh-text); font-weight: 600; }
+.gh-file .k { color: #7ee787; } .gh-file .s { color: #a5d6ff; } .gh-file .n { color: #79c0ff; } .gh-file .c { color: #8b949e; font-style: italic; }
 
 /* ---------- RE files ---------- */
 .re-files { background: linear-gradient(#050505, #120304); }
@@ -236,35 +245,79 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 
 /* ---------- trivia ---------- */
 .trivia { background: radial-gradient(ellipse at center, #1b0d06 0%, #050302 70%); }
+.trivia .section-title { margin-bottom: .6rem; }
+.trivia-lede { text-align: center; color: #b9a48c; margin: 0 0 2rem; letter-spacing: .08em; }
 .trivia-box {
-  max-width: 40rem; margin: 0 auto; border: 2px solid #5a4632; background: rgba(0,0,0,.6);
-  padding: 1.5rem; box-shadow: inset 0 0 40px rgba(0,0,0,.8), 0 0 40px rgba(179,18,27,.15);
+  max-width: 42rem; margin: 0 auto; border: 2px solid #5a4632; position: relative; overflow: hidden;
+  background: linear-gradient(rgba(0,0,0,.72), rgba(0,0,0,.72)), repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px);
+  padding: clamp(1rem, 4vw, 1.75rem); box-shadow: inset 0 0 50px rgba(0,0,0,.85), 0 0 40px rgba(179,18,27,.18);
 }
-.trivia-status { display: flex; align-items: center; gap: 1rem; border-bottom: 1px solid #333; padding-bottom: 1rem; margin-bottom: 1.25rem; }
-.ecg { width: 10rem; height: 2.2rem; background: #021003; border: 1px solid #1f3b1f; }
+/* Screen flash on a right or wrong answer. */
+.trivia-box::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.trivia-box.hit::after { background: radial-gradient(ellipse at center, transparent 30%, rgba(179,18,27,.55)); animation: trivia-flash .6s ease-out; }
+.trivia-box.ok::after { background: radial-gradient(ellipse at center, transparent 30%, rgba(57,211,83,.3)); animation: trivia-flash .6s ease-out; }
+.trivia-box.hit { animation: trivia-shake .4s; }
+@keyframes trivia-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes trivia-shake { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+.trivia-status { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; border-bottom: 1px solid #333; padding-bottom: 1rem; margin-bottom: 1.25rem; }
+.ecg { width: 9rem; height: 2.2rem; background: #021003; border: 1px solid #1f3b1f; flex: none; }
 .ecg polyline { fill: none; stroke: var(--ecg, #39d353); stroke-width: 2; stroke-dasharray: 300; animation: ecg 1.6s linear infinite; }
 @keyframes ecg { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
-#ecg-label { color: var(--ecg, #39d353); letter-spacing: .3em; font-size: 1.2rem; }
-.trivia-panel { text-align: center; }
-.trivia-prompt { font-size: clamp(1.1rem, 3.5vw, 1.4rem); color: #eee; }
+#ecg-label { color: var(--ecg, #39d353); letter-spacing: .3em; font-size: 1.1rem; text-shadow: 0 0 10px var(--ecg, #39d353); }
+.trivia-pips { list-style: none; display: flex; gap: .35rem; margin: 0 0 0 auto; padding: 0; }
+.trivia-pips li { width: 1.5rem; height: .5rem; background: #2a2622; border: 1px solid #4a4038; transition: background .3s, box-shadow .3s; }
+.trivia-pips li.now { border-color: var(--gold); box-shadow: 0 0 8px rgba(233,196,106,.6); }
+.trivia-pips li.right { background: #39d353; border-color: #39d353; box-shadow: 0 0 8px rgba(57,211,83,.7); }
+.trivia-pips li.wrong { background: var(--blood); border-color: var(--blood); box-shadow: 0 0 8px rgba(179,18,27,.7); }
+.trivia-panel { text-align: center; position: relative; }
+.trivia-file { margin: 0 0 .5rem; color: var(--blood); letter-spacing: .35em; font-size: .8rem; }
+.trivia-prompt { font-size: clamp(1.1rem, 3.5vw, 1.45rem); color: #eee; margin: .6rem 0; }
 .trivia-sub { color: #999; }
-.trivia-count { color: var(--blood); letter-spacing: .3em; margin: 0; font-size: .85rem; }
-.trivia-options { display: grid; gap: .6rem; margin: 1.25rem 0; }
+.trivia-count { margin: 0; font-family: var(--f-fifa); font-weight: 700; line-height: 1; color: rgba(179,18,27,.9); font-size: clamp(2.6rem, 9vw, 4rem); text-shadow: 0 0 25px rgba(179,18,27,.4); }
+.trivia-count i { font-style: normal; font-size: .4em; color: #6b5a4c; letter-spacing: .1em; }
+.trivia-options { display: grid; gap: .6rem; margin: 1.25rem 0 .75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .trivia-opt {
-  font: inherit; text-align: left; color: #ddd; background: #111; border: 1px solid #444;
-  padding: .8rem 1rem; cursor: pointer; transition: border-color .15s, background .15s;
+  font: inherit; text-align: left; color: #ddd; background: linear-gradient(90deg, #15110d, #0c0a08); border: 1px solid #4a4038;
+  padding: .75rem .9rem; cursor: pointer; display: flex; align-items: center; gap: .8rem; min-height: 3.4rem;
+  transition: border-color .15s, background .15s, transform .15s, opacity .3s;
 }
-.trivia-opt:hover:not(:disabled), .trivia-opt:focus-visible { border-color: var(--gold); background: #1a1508; outline: none; }
-.trivia-opt::before { content: "▸ "; color: #555; }
-.trivia-opt.right { border-color: #39d353; background: #08210e; }
-.trivia-opt.wrong { border-color: var(--blood); background: #260407; }
+.trivia-opt b { flex: none; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; border: 1px solid #6b5a4c; color: var(--gold); font-family: var(--f-fifa); font-weight: 600; }
+.trivia-opt:hover:not(:disabled), .trivia-opt:focus-visible { border-color: var(--gold); background: linear-gradient(90deg, #241b0c, #0c0a08); outline: none; transform: translateX(4px); }
 .trivia-opt:disabled { cursor: default; }
+.trivia-options.locked .trivia-opt:not(.picked) { opacity: .35; }
+.trivia-opt.pending { border-color: var(--gold); }
+.trivia-opt.right { border-color: #39d353; background: linear-gradient(90deg, #0b2a13, #08130b); box-shadow: 0 0 18px rgba(57,211,83,.35); }
+.trivia-opt.right b { border-color: #39d353; color: #39d353; }
+.trivia-opt.wrong { border-color: var(--blood); background: linear-gradient(90deg, #300609, #120304); box-shadow: 0 0 18px rgba(179,18,27,.4); }
+.trivia-opt.wrong b { border-color: var(--blood); color: #ff5560; }
+.trivia-verdict { min-height: 1.6em; margin: 0 0 .9rem; letter-spacing: .08em; }
+.trivia-verdict.right { color: #39d353; } .trivia-verdict.wrong { color: #ff5560; }
 .trivia-btn {
   font: inherit; letter-spacing: .3em; color: #eee; background: transparent;
   border: 1px solid #777; padding: .7rem 2rem; cursor: pointer;
 }
 .trivia-btn:hover, .trivia-btn:focus-visible { color: var(--blood); border-color: var(--blood); outline: none; }
-.trivia-rank { font-family: var(--f-fifa); font-size: 6rem; margin: 0; line-height: 1; color: var(--gold); text-shadow: 0 0 25px rgba(233,196,106,.5); }
+.trivia-btn:disabled { opacity: .4; cursor: default; }
+/* Results: how well they know him. --tier is set per rank. */
+#trivia-end { --tier: var(--gold); }
+#trivia-end.tier-s { --tier: #f6dc8b; } #trivia-end.tier-a { --tier: #39d353; } #trivia-end.tier-b { --tier: #a9cfe0; }
+#trivia-end.tier-c { --tier: #e3b341; } #trivia-end.tier-d { --tier: #e0733a; } #trivia-end.tier-f { --tier: #d32f2f; }
+.trivia-gauge { position: relative; width: min(13rem, 60vw); aspect-ratio: 1; margin: .75rem auto .25rem; }
+.trivia-gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+.trivia-gauge circle { fill: none; stroke-width: 7; }
+.g-track { stroke: #2a2622; }
+.g-fill { stroke: var(--tier); stroke-linecap: butt; stroke-dasharray: 326.73; stroke-dashoffset: 326.73; transition: stroke-dashoffset 1.6s cubic-bezier(.2,.7,.2,1); filter: drop-shadow(0 0 6px var(--tier)); }
+.g-center { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; font-family: var(--f-fifa); font-weight: 700; color: var(--tier); font-size: clamp(2.6rem, 12vw, 3.8rem); text-shadow: 0 0 22px var(--tier); }
+.g-center i { font-style: normal; font-size: .45em; margin-left: .1em; }
+.trivia-know { margin: 0; letter-spacing: .4em; color: #b9a48c; font-size: .85rem; }
+.trivia-rank { margin: .9rem 0 0; font-family: var(--f-fifa); color: #6b5a4c; letter-spacing: .3em; }
+.trivia-rank b { font-size: 3.2rem; line-height: 1; color: var(--tier); text-shadow: 0 0 25px var(--tier); letter-spacing: 0; vertical-align: middle; margin-left: .4rem; }
+.trivia-title { margin: .2rem 0 .6rem; font-family: var(--f-fifa); font-weight: 600; letter-spacing: .25em; color: #eee; font-size: clamp(1.1rem, 4vw, 1.5rem); }
+
+/* ---------- snooping toast ---------- */
+.snoop { position: fixed; left: 1rem; bottom: 1rem; z-index: 100; max-width: min(22rem, calc(100vw - 2rem)); padding: .8rem 1rem; background: rgba(8,4,4,.95); border: 1px solid var(--blood); border-left-width: 4px; color: #eee; font-family: var(--f-re); box-shadow: 0 10px 30px rgba(0,0,0,.7), 0 0 25px rgba(179,18,27,.3); opacity: 0; transform: translateY(12px); transition: opacity .25s, transform .25s; pointer-events: none; }
+.snoop.show { opacity: 1; transform: none; }
+.snoop::before { content: "● REC  "; color: var(--blood); font-size: .7rem; letter-spacing: .2em; display: block; margin-bottom: .2rem; animation: blink 1.2s steps(1) infinite; }
 
 /* ---------- finale ---------- */
 .finale { text-align: center; background: #000; overflow: hidden; min-height: 70svh; display: flex; flex-direction: column; justify-content: center; }

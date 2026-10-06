@@ -1,3 +1,4 @@
+// Whatcha looking for? The trivia answers are not in this file. They are checked on the server.
 "use strict";
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -78,75 +79,156 @@ if (!reduceMotion) {
 })();
 
 /* ---------- Trivia ---------- */
+// The questions arrive without their answers. Each pick is sent to the server,
+// which only says whether it was right, so the answers never reach the browser.
 const $ = (id) => document.getElementById(id);
 const panels = { start: $("trivia-start"), q: $("trivia-q"), end: $("trivia-end") };
-const statusBox = document.querySelector(".trivia-status");
+const triviaBox = $("trivia-box"), statusBox = document.querySelector(".trivia-status");
 let questions = [];
-let index = 0, score = 0, misses = 0;
+let index = 0, score = 0, misses = 0, busy = false, answered = false;
 
-fetch("/questions.json")
-  .then((r) => r.json())
+const VERDICTS = {
+  right: ["Correct. He'd be proud.", "Right. You were paying attention.", "Bullseye. Leon approves.", "Correct. The pipeline stays green."],
+  wrong: ["Wrong. Shkar is disappointed.", "Nope. Did you even do the internship?", "Incorrect. The pipeline just went red.", "Wrong. That one hurt."],
+};
+// Ranks by share of right answers, best first.
+const TIERS = [
+  { min: 1, rank: "S", title: "CERTIFIED SHKAROLOGIST", msg: "You know him better than he knows his own pipelines." },
+  { min: 0.8, rank: "A", title: "INNER CIRCLE", msg: "Almost perfect. He'd trust you with production." },
+  { min: 0.6, rank: "B", title: "TRUSTED COLLEAGUE", msg: "Solid. You've clearly sat through a few of his stand-ups." },
+  { min: 0.4, rank: "C", title: "CASUAL ACQUAINTANCE", msg: "You know of him. Maybe go say hi more often." },
+  { min: 0.01, rank: "D", title: "HALLWAY STRANGER", msg: "You've seen him by the coffee machine. Once." },
+  { min: 0, rank: "F", title: "WHO IS SHKAR?", msg: "Did you wander in from another department?" },
+];
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const pad = (n) => String(n).padStart(2, "0");
+
+fetch("/api/trivia")
+  .then((r) => { if (!r.ok) throw new Error("offline"); return r.json(); })
   .then((data) => { questions = data; })
-  .catch(() => { $("trivia-go").disabled = true; });
+  .catch(() => { $("trivia-go").disabled = true; $("trivia-offline").hidden = false; });
 
 function show(name) {
   for (const [key, el] of Object.entries(panels)) el.hidden = key !== name;
 }
 
 function setCondition() {
-  const [label, color] = misses >= 3 ? ["DANGER", "#d32f2f"] : misses >= 2 ? ["CAUTION", "#e3b341"] : ["FINE", "#39d353"];
+  const [label, color] = misses >= 3 ? ["DANGER", "#d32f2f"] : misses >= 1 ? ["CAUTION", "#e3b341"] : ["FINE", "#39d353"];
   $("ecg-label").textContent = label;
   statusBox.style.setProperty("--ecg", color);
 }
 
-function renderQuestion() {
-  const q = questions[index];
-  $("trivia-count").textContent = `FILE ${index + 1} / ${questions.length}`;
-  $("trivia-question").textContent = q.q;
-  const box = $("trivia-options");
-  box.replaceChildren();
-  q.options.forEach((text, i) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "trivia-opt";
-    btn.textContent = text;
-    btn.addEventListener("click", () => answer(i));
-    box.appendChild(btn);
-  });
-  $("trivia-next").hidden = true;
+function flash(kind) {
+  triviaBox.classList.remove("hit", "ok");
+  void triviaBox.offsetWidth; // restart the animation
+  triviaBox.classList.add(kind);
 }
 
-function answer(choice) {
+function resetPips() {
+  const pips = $("trivia-pips");
+  pips.replaceChildren(...questions.map(() => document.createElement("li")));
+}
+
+function renderQuestion() {
   const q = questions[index];
-  const buttons = [...$("trivia-options").children];
+  answered = false;
+  $("trivia-num").textContent = pad(index + 1);
+  $("trivia-of").textContent = `/${pad(questions.length)}`;
+  $("trivia-question").textContent = q.q;
+  const box = $("trivia-options");
+  box.classList.remove("locked");
+  box.replaceChildren(...q.options.map((text, i) => {
+    const btn = document.createElement("button"), key = document.createElement("b"), label = document.createElement("span");
+    btn.type = "button";
+    btn.className = "trivia-opt";
+    key.textContent = "ABCDEF"[i];
+    label.textContent = text;
+    btn.append(key, label);
+    btn.addEventListener("click", () => answer(i));
+    return btn;
+  }));
+  const verdict = $("trivia-verdict");
+  verdict.textContent = "";
+  verdict.className = "trivia-verdict";
+  $("trivia-next").hidden = true;
+  [...$("trivia-pips").children].forEach((pip, i) => pip.classList.toggle("now", i === index));
+}
+
+async function answer(choice) {
+  if (busy || answered) return;
+  busy = true;
+  const box = $("trivia-options"), buttons = [...box.children], verdict = $("trivia-verdict");
   buttons.forEach((b) => { b.disabled = true; });
-  buttons[q.answer].classList.add("right");
-  if (choice === q.answer) score++;
-  else { misses++; buttons[choice].classList.add("wrong"); }
+  box.classList.add("locked");
+  buttons[choice].classList.add("picked", "pending");
+
+  let correct;
+  try {
+    const res = await fetch("/api/trivia/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: index, choice }),
+    });
+    if (!res.ok) throw new Error("check failed");
+    ({ correct } = await res.json());
+  } catch {
+    verdict.textContent = "Lost the connection. Pick again.";
+    buttons.forEach((b) => { b.disabled = false; b.classList.remove("picked", "pending"); });
+    box.classList.remove("locked");
+    busy = false;
+    return;
+  }
+
+  busy = false;
+  answered = true;
+  buttons[choice].classList.remove("pending");
+  buttons[choice].classList.add(correct ? "right" : "wrong");
+  if (correct) score++; else misses++;
+  const pip = $("trivia-pips").children[index];
+  pip.classList.remove("now");
+  pip.classList.add(correct ? "right" : "wrong");
+  flash(correct ? "ok" : "hit");
   setCondition();
-  $("trivia-next").textContent = index === questions.length - 1 ? "RESULTS ▸" : "NEXT ▸";
-  $("trivia-next").hidden = false;
-  $("trivia-next").focus();
+  verdict.textContent = pick(correct ? VERDICTS.right : VERDICTS.wrong);
+  verdict.classList.add(correct ? "right" : "wrong");
+  const next = $("trivia-next");
+  next.textContent = index === questions.length - 1 ? "RESULTS ▸" : "NEXT ▸";
+  next.hidden = false;
+  next.focus({ preventScroll: true });
 }
 
 function finish() {
-  const ratio = score / questions.length;
-  const [rank, msg] =
-    ratio === 1 ? ["S", "Perfect run. You clearly paid attention during the internship."] :
-    ratio >= 0.7 ? ["A", "Excellent. Shkar would approve this pull request."] :
-    ratio >= 0.4 ? ["B", "Not bad, but your pipeline has a few failing tests."] :
-    ["C", "You died. Go re-read the documentation and try again."];
-  $("trivia-rank").textContent = rank;
-  $("trivia-score").textContent = `${score} / ${questions.length} correct`;
-  $("trivia-msg").textContent = msg;
+  const ratio = score / questions.length, percent = Math.round(ratio * 100);
+  const tier = TIERS.find((t) => ratio >= t.min);
+  const end = panels.end, arc = $("trivia-arc"), pct = $("trivia-pct"), full = 326.73;
+  end.className = `trivia-panel tier-${tier.rank.toLowerCase()}`;
+  $("trivia-rank").textContent = tier.rank;
+  $("trivia-title").textContent = tier.title;
+  $("trivia-msg").textContent = tier.msg;
+  $("trivia-score").textContent = `${score} of ${questions.length} correct`;
   show("end");
-  if (ratio >= 0.7) confetti(4000);
+
+  // Fill the gauge and count the percentage up together.
+  arc.style.strokeDashoffset = full;
+  pct.textContent = reduceMotion ? percent : 0;
+  requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = full * (1 - ratio); }));
+  if (!reduceMotion) {
+    const started = performance.now(), duration = 1600;
+    const tick = (now) => {
+      const t = Math.min(1, (now - started) / duration);
+      pct.textContent = Math.round(percent * (1 - Math.pow(1 - t, 3)));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  if (ratio >= 0.8) confetti(4000);
 }
 
 $("trivia-go").addEventListener("click", () => {
   if (!questions.length) return;
   index = 0; score = 0; misses = 0;
   setCondition();
+  resetPips();
   renderQuestion();
   show("q");
 });
@@ -155,7 +237,20 @@ $("trivia-next").addEventListener("click", () => {
   if (index < questions.length) renderQuestion();
   else finish();
 });
-$("trivia-again").addEventListener("click", () => show("start"));
+$("trivia-again").addEventListener("click", () => {
+  misses = 0;
+  setCondition();
+  $("trivia-pips").replaceChildren();
+  show("start");
+});
+// A-D or 1-4 on the keyboard, while the question is on screen.
+document.addEventListener("keydown", (e) => {
+  if (panels.q.hidden || busy || answered || e.ctrlKey || e.metaKey || e.altKey) return;
+  const rect = triviaBox.getBoundingClientRect();
+  if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+  const i = "abcd".indexOf(e.key.toLowerCase()) >= 0 ? "abcd".indexOf(e.key.toLowerCase()) : "1234".indexOf(e.key);
+  if (i >= 0 && i < questions[index].options.length) answer(i);
+});
 
 /* ---------- confetti ---------- */
 const canvas = $("confetti");
@@ -374,4 +469,201 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
   window.addEventListener("resize", schedule);
   leon.addEventListener("load", schedule);
   update();
+})();
+
+/* ---------- Until Dawn: turning fortune totem ---------- */
+// The sprite holds four flat drawings of the carving: front, back and both sides.
+// The body is drawn as a column, one thin slice at a time, and each slice takes
+// its texture from the drawings that face that part of the surface best. That
+// makes it turn smoothly and match each drawing exactly when seen head-on. The
+// wings and the beak stick out of the column, so they are drawn as flat cards.
+(function totem() {
+  const canvas = $("totem");
+  if (!canvas) return;
+  const out = canvas.getContext("2d");
+  // The column is built on its own canvas and trimmed to the carving's outline before it is placed.
+  const column = document.createElement("canvas"), outline = document.createElement("canvas");
+  const ctx = column.getContext("2d"), octx = outline.getContext("2d");
+  const img = new Image();
+  const TOP = 55.5, HEIGHT = 656; // rows of the sprite that the carving occupies
+  const RX = 95, RZ = 90; // half-width of the column from the front, half-depth from the side
+  const WING = 186, BEAK = 124; // how far the wings and the beak reach from the axis
+  const rad = Math.PI / 180;
+  // Each view: the angle it was drawn from and where its axis sits in the sprite.
+  // d points from the carving to that viewer, e is that viewer's "right".
+  const VIEWS = [[0, 199.75], [90, 1222.5], [180, 594], [270, 926.5]].map(([deg, x]) => ({
+    x, dx: Math.sin(deg * rad), dz: Math.cos(deg * rad), ex: Math.cos(deg * rad), ez: -Math.sin(deg * rad),
+  }));
+  const [FRONT, RIGHT, BACK, LEFT] = VIEWS;
+  let W = 0, H = 0, k = 1, visible = false, running = false;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width = column.width = outline.width = Math.round(canvas.clientWidth * dpr);
+    H = canvas.height = column.height = outline.height = Math.round(canvas.clientHeight * dpr);
+    k = Math.min((H * 0.9) / HEIGHT, (W * 0.98) / (WING * 2));
+  }
+
+  function draw(angle, lift) {
+    if (!img.complete || !img.naturalWidth || !W) return;
+    const s = Math.sin(angle), c = Math.cos(angle); // viewer direction is (s, c), viewer's right is (c, -s)
+    const cx = W / 2, dh = HEIGHT * k, y0 = (H - dh) / 2 + lift * dh;
+    for (const g of [out, ctx, octx]) {
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "source-over";
+      g.clearRect(0, 0, W, H);
+    }
+
+    // Sprite columns u0..u1 of a view (measured from its axis), squeezed sideways by `scale`.
+    const card = (view, u0, u1, scale, alpha = 1) => {
+      const w = (u1 - u0) * scale * k;
+      if (w < 0.5 || alpha <= 0) return;
+      out.globalAlpha = alpha;
+      out.drawImage(img, view.x + u0, TOP, u1 - u0, HEIGHT, cx + u0 * scale * k, y0, w, dh);
+      out.globalAlpha = 1;
+    };
+    const wing = (side) => {
+      const view = c > 0 ? FRONT : BACK;
+      if ((c > 0 ? side : -side) > 0) card(view, RX - 3, WING, Math.abs(c));
+      else card(view, -WING, -RX + 3, Math.abs(c));
+    };
+    // The beak card only fades in once the carving is nearly side-on; before that the front drawing shows the beak.
+    const beakAlpha = Math.min(1, Math.max(0, (Math.abs(s) - 0.6) / 0.35));
+    const beak = () => (s > 0 ? card(RIGHT, -BEAK, -RZ + 3, s, beakAlpha) : card(LEFT, RZ - 3, BEAK, -s, beakAlpha));
+
+    // Parts on the far side go first so the column covers them.
+    for (const side of [1, -1]) if (side * s <= 0) wing(side);
+    if (c <= 0) beak();
+
+    // The column: for each screen slice find the surface point, then texture it.
+    const R = Math.sqrt(RX * RX * c * c + RZ * RZ * s * s);
+    const A = (s / RX) ** 2 + (c / RZ) ** 2;
+    const half = Math.floor(R * k);
+    // The two drawings nearest the current angle give the outline, mixed by how close each is.
+    const near = VIEWS.map((v) => ({ v, cam: s * v.dx + c * v.dz })).sort((a, b) => b.cam - a.cam).slice(0, 2);
+    const mix = near[0].cam ** 2 / (near[0].cam ** 2 + Math.max(0, near[1].cam) ** 2);
+    octx.globalCompositeOperation = "lighter";
+    for (const [i, { v }] of near.entries()) {
+      const share = i === 0 ? mix : 1 - mix, r = v === FRONT || v === BACK ? RX : RZ;
+      if (share < 0.01) continue;
+      octx.globalAlpha = share;
+      octx.drawImage(img, v.x - r, TOP, r * 2, HEIGHT, cx - R * k, y0, R * 2 * k, dh);
+    }
+    for (let px = -half; px < half; px++) {
+      const X = (px + 0.5) / k;
+      const B = 2 * X * s * c * (1 / (RX * RX) - 1 / (RZ * RZ));
+      const C = X * X * ((c / RX) ** 2 + (s / RZ) ** 2) - 1;
+      const disc = B * B - 4 * A * C;
+      if (disc < 0) continue;
+      const t = (-B + Math.sqrt(disc)) / (2 * A);
+      const Px = X * c + t * s, Pz = -X * s + t * c;
+      let nx = Px / (RX * RX), nz = Pz / (RZ * RZ);
+      const len = Math.hypot(nx, nz);
+      nx /= len; nz /= len;
+      const towardViewer = Math.max(0.05, nx * s + nz * c);
+
+      // Weight each drawing by how squarely it sees this point and how close it is to the current angle.
+      let w1 = 0, v1 = null, f1 = 0, w2 = 0, v2 = null, f2 = 0;
+      for (const v of VIEWS) {
+        const facing = nx * v.dx + nz * v.dz;
+        if (facing <= 0.02) continue;
+        const w = facing ** 4 * Math.max(0, s * v.dx + c * v.dz) ** 3;
+        if (w > w1) { w2 = w1; v2 = v1; f2 = f1; w1 = w; v1 = v; f1 = facing; }
+        else if (w > w2) { w2 = w; v2 = v; f2 = facing; }
+      }
+      if (!v1) continue;
+      const slice = (v, facing, alpha) => {
+        const u = Px * v.ex + Pz * v.ez;
+        const sw = Math.min(8, Math.max(0.6, (facing / towardViewer) / k));
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(img, v.x + u - sw / 2, TOP, sw, HEIGHT, cx + px, y0, 1.6, dh);
+      };
+      slice(v1, f1, 1);
+      if (v2 && w2 / (w1 + w2) > 0.03) slice(v2, f2, w2 / (w1 + w2));
+    }
+
+    // Soft shadow on both edges so the column reads as round.
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-atop";
+    const shade = ctx.createLinearGradient(cx - R * k, 0, cx + R * k, 0);
+    shade.addColorStop(0, "rgba(4,8,14,.5)");
+    shade.addColorStop(0.3, "rgba(4,8,14,0)");
+    shade.addColorStop(0.7, "rgba(4,8,14,0)");
+    shade.addColorStop(1, "rgba(4,8,14,.5)");
+    ctx.fillStyle = shade;
+    ctx.fillRect(cx - R * k, y0, 2 * R * k, dh);
+    ctx.globalCompositeOperation = "destination-in";
+    ctx.drawImage(outline, 0, 0);
+    out.drawImage(column, 0, 0);
+
+    for (const side of [1, -1]) if (side * s > 0) wing(side);
+    if (c > 0) beak();
+  }
+
+  // data-angle="<degrees>" on the canvas pins the totem at one angle.
+  const pinned = canvas.dataset.angle !== undefined ? Number(canvas.dataset.angle) * rad : reduceMotion ? 0 : null;
+  function frame(now) {
+    if (!visible || pinned !== null) { running = false; return; }
+    const t = now / 1000, turn = t * (2 * Math.PI / 20); // one turn every 20 seconds
+    // Lingers on the four head-on views and moves quicker through the angles between them.
+    draw(turn - 0.15 * Math.sin(4 * turn), Math.sin(t * 1.4) * 0.012);
+    requestAnimationFrame(frame);
+  }
+  const refresh = () => {
+    resize();
+    if (pinned !== null) draw(pinned, 0);
+    else if (visible && !running) { running = true; requestAnimationFrame(frame); }
+  };
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; refresh(); }).observe(canvas);
+  window.addEventListener("resize", refresh);
+  img.addEventListener("load", refresh);
+  img.src = "/img/totem.webp";
+})();
+
+/* ---------- for the snoopers ---------- */
+(function snoop() {
+  const LINES = [
+    "Whatcha looking for?",
+    "Why are you snooping around?",
+    "The trivia answers aren't in here. Nice try, DevSecOps.",
+    "Inspecting a birthday card? Bold move.",
+    "Shkar taught us never to leave secrets in the client.",
+    "This incident will be reported. To Shkar. At his own birthday.",
+    "kubectl get answers → Error from server (Forbidden)",
+    "helm install nice-try ./snooping → Error: chart not found",
+    "Still looking? The cake is not in the source code either.",
+  ];
+  const big = "font: 700 26px Oswald, Impact, sans-serif; color: #b3121b; text-shadow: 0 0 12px rgba(179,18,27,.6);";
+  const small = "font: 13px monospace; color: #c9b48a; line-height: 1.6;";
+  console.log("%cWHATCHA LOOKING FOR?", big);
+  console.log("%cWhy are you snooping around?\nThe trivia answers are checked on the server, so they are not in here.\nIf you are from DevSecOps: we see you. Shkar taught us well.", small);
+  console.log("%cTry typing  answers  and pressing Enter.", small);
+  try {
+    Object.defineProperty(window, "answers", {
+      configurable: true,
+      get() { console.log("%cNICE TRY.", big); return "Ask Shkar. Or just play the trivia like everyone else."; },
+    });
+  } catch { /* someone already defined it; the joke is optional */ }
+
+  // A note pops up when someone reaches for the inspector. Nothing is blocked.
+  const note = document.createElement("div");
+  note.className = "snoop";
+  note.setAttribute("role", "status");
+  document.body.appendChild(note);
+  let next = 0, timer = 0;
+  const caught = () => {
+    note.textContent = LINES[next++ % LINES.length];
+    note.classList.add("show");
+    clearTimeout(timer);
+    timer = setTimeout(() => note.classList.remove("show"), 3800);
+  };
+  window.addEventListener("contextmenu", caught);
+  window.addEventListener("keydown", (e) => {
+    const mod = e.ctrlKey || e.metaKey, key = e.code;
+    const inspector = key === "F12"
+      || (mod && e.shiftKey && ["KeyI", "KeyJ", "KeyC"].includes(key))
+      || (e.metaKey && e.altKey && ["KeyI", "KeyJ", "KeyC", "KeyU"].includes(key))
+      || (mod && key === "KeyU");
+    if (inspector) caught();
+  });
 })();

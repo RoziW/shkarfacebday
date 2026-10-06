@@ -1,4 +1,13 @@
 <!doctype html>
+<!--
+  Whatcha looking for?
+
+  If it's the trivia answers: they are not in this file, not in the scripts,
+  and not in the network tab. They are checked on the server.
+  Shkar taught us better than that.
+
+  If you're from DevSecOps: hi. Why are you snooping around?
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -113,8 +122,8 @@
         <div class="ud-effects">
           <p class="ud-sub">BUTTERFLY EFFECT UPDATE</p>
           <ol>
-            <li><span class="ud-cause">He took in two interns and taught them everything.</span><span class="ud-result">Pipelines, operations, automation: more than any professor ever could.</span></li>
-            <li><span class="ud-cause">He explained it one more time, and never lost his patience.</span><span class="ud-result">Two interns finally understood it.</span></li>
+            <li><span class="ud-cause">He took in two interns and taught them everything.</span><span class="ud-result">Pipelines, operations, automation, Helm charts: more than any professor ever could.</span></li>
+            <li><span class="ud-cause">He handed us the Helm chart repo and asked for new ideas.</span><span class="ud-result">We came back with a whole list.</span></li>
             <li><span class="ud-cause">He trusted us with a real pipeline.</span><span class="ud-result">We became engineers.</span></li>
           </ol>
         </div>
@@ -127,6 +136,15 @@
           <li class="t-guidance"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>GUIDANCE</b><span>Follow him and the pipeline turns green.</span></li>
           <li class="t-fortune"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>FORTUNE</b><span>A very happy birthday lies ahead.</span></li>
         </ul>
+
+        <div class="ud-found">
+          <canvas id="totem" class="ud-totem" role="img" aria-label="A carved wooden fortune totem, slowly turning"></canvas>
+          <div class="ud-found-text">
+            <p class="ud-found-label">TOTEM FOUND</p>
+            <p class="ud-found-name">FORTUNE</p>
+            <p class="ud-found-desc">A vision of good things to come: a very happy birthday, and a year of green pipelines.</p>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -148,13 +166,13 @@
         <div class="fifa-name">SHKAR</div>
         <div class="fifa-stats">
           <div><b>99</b> DEV</div><div><b>99</b> OPS</div>
-          <div><b>98</b> K8S</div><div><b>99</b> KND</div>
+          <div><b>98</b> HELM</div><div><b>99</b> KND</div>
           <div><b>97</b> CI/CD</div><div><b>99</b> MNT</div>
         </div>
         <div class="fifa-foot">BIRTHDAY · ICON</div>
       </div>
     </div>
-    <p class="fifa-legend">DEV development · OPS operations · K8S kubernetes · KND kindness · MNT mentorship</p>
+    <p class="fifa-legend">DEV development · OPS operations · HELM helm charts · KND kindness · MNT mentorship</p>
   </section>
 
   <!-- ============ GITHUB ============ -->
@@ -186,11 +204,28 @@
         </ul>
       </div>
 
+      <div class="gh-term gh-file" aria-label="Helm values file">
+        <p class="gh-term-bar"><span class="gh-book" aria-hidden="true">▤</span> <span>shkar / helm-charts / birthday / <b>values.yaml</b></span></p>
+        <pre><code><span class="c"># The chart repo he gave two interns, with one task: bring new ideas.</span>
+<span class="k">mentor</span>:
+  <span class="k">name</span>: <span class="s">shkar</span>
+  <span class="k">patience</span>: <span class="s">unlimited</span>
+  <span class="k">replicaCount</span>: <span class="n">1</span>          <span class="c"># irreplaceable</span>
+<span class="k">interns</span>:
+  <span class="k">count</span>: <span class="n">2</span>
+  <span class="k">task</span>: <span class="s">"use the Helm chart repo, come back with new ideas"</span>
+  <span class="k">ideas</span>: <span class="s">plenty</span>
+  <span class="k">taught</span>: [<span class="s">pipelines</span>, <span class="s">operations</span>, <span class="s">automation</span>, <span class="s">helm</span>]
+<span class="k">cake</span>:
+  <span class="k">enabled</span>: <span class="n">true</span></code></pre>
+      </div>
+
       <div class="gh-term" aria-label="Git log">
         <p class="gh-term-bar"><i></i><i></i><i></i> <span>~/life — git log --oneline</span></p>
         <pre><code><span class="h">a1b2c3d</span> <span class="b">(HEAD -&gt; main, tag: birthday)</span> feat: level up, +1 year XP
 <span class="h">9f8e7d6</span> fix: interns' broken pipelines (again)
-<span class="h">5c4b3a2</span> docs: explain kubernetes for the 40th time, still patient
+<span class="h">7d6c5b4</span> feat(charts): merge the interns' new ideas
+<span class="h">5c4b3a2</span> docs: explain helm charts for the 40th time, still patient
 <span class="h">1a2b3c4</span> chore: carry the department
 <span class="h">0000001</span> init: be awesome</code></pre>
       </div>
@@ -216,32 +251,44 @@
   </section>
 
   <!-- ============ TRIVIA ============ -->
+  <!-- The answers are not in the HTML either. Why are you snooping around? -->
   <section id="trivia" class="trivia">
     <h2 class="section-title re-section-title">SAVE ROOM TRIVIA</h2>
-    <div class="trivia-box">
-      <div class="trivia-status" aria-hidden="true">
-        <svg viewBox="0 0 200 40" class="ecg"><polyline id="ecg-line" points="0,20 60,20 70,8 80,32 90,4 100,36 110,20 200,20"/></svg>
-        <span id="ecg-label">FINE</span>
+    <p class="trivia-lede">How well do you really know Shkar?</p>
+    <div class="trivia-box" id="trivia-box">
+      <div class="trivia-status">
+        <svg viewBox="0 0 200 40" class="ecg" aria-hidden="true"><polyline id="ecg-line" points="0,20 60,20 70,8 80,32 90,4 100,36 110,20 200,20"/></svg>
+        <span id="ecg-label" aria-hidden="true">FINE</span>
+        <ol class="trivia-pips" id="trivia-pips" aria-label="Progress"></ol>
       </div>
 
       <div id="trivia-start" class="trivia-panel">
+        <p class="trivia-file">CASE FILE · SUBJECT: SHKAR</p>
         <p class="trivia-prompt">Will you use the Ink Ribbon?</p>
-        <p class="trivia-sub">5 questions about Shkar. Answer well to stay in the green.</p>
+        <p class="trivia-sub">5 questions. Every right answer proves you know him a little better. Every wrong one hurts.</p>
         <button type="button" class="trivia-btn" id="trivia-go">YES</button>
+        <p class="trivia-sub" id="trivia-offline" hidden>The trivia is offline right now. Try again in a moment.</p>
       </div>
 
       <div id="trivia-q" class="trivia-panel" hidden>
-        <p class="trivia-count" id="trivia-count"></p>
+        <p class="trivia-count" aria-hidden="true"><span id="trivia-num">01</span><i id="trivia-of">/05</i></p>
         <p class="trivia-prompt" id="trivia-question"></p>
         <div class="trivia-options" id="trivia-options"></div>
+        <p class="trivia-verdict" id="trivia-verdict" role="status"></p>
         <button type="button" class="trivia-btn" id="trivia-next" hidden>NEXT ▸</button>
       </div>
 
       <div id="trivia-end" class="trivia-panel" hidden>
-        <p class="trivia-sub">RESULTS</p>
-        <p class="trivia-rank" id="trivia-rank"></p>
-        <p class="trivia-prompt" id="trivia-score"></p>
+        <p class="trivia-file">SUBJECT KNOWLEDGE REPORT</p>
+        <div class="trivia-gauge" id="trivia-gauge">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="g-track" cx="60" cy="60" r="52"/><circle class="g-fill" id="trivia-arc" cx="60" cy="60" r="52"/></svg>
+          <p class="g-center"><span id="trivia-pct">0</span><i>%</i></p>
+        </div>
+        <p class="trivia-know">YOU KNOW SHKAR</p>
+        <p class="trivia-rank"><span>RANK</span> <b id="trivia-rank"></b></p>
+        <p class="trivia-title" id="trivia-title"></p>
         <p class="trivia-sub" id="trivia-msg"></p>
+        <p class="trivia-sub" id="trivia-score"></p>
         <button type="button" class="trivia-btn" id="trivia-again">CONTINUE?</button>
       </div>
     </div>
@@ -254,5 +301,6 @@
     <p class="finale-from">From your BEST interns the DevOps department has EVER had</p>
   </footer>
 
+  <!-- Still reading the source? There is nothing down here but confetti. Go wish him a happy birthday. -->
 </body>
 </html>
