@@ -16,7 +16,7 @@ bun run dev   # http://localhost:3000, reloads on change
 | What | Where |
 | --- | --- |
 | Trivia questions (5) | `data/trivia.json`. `answer` is the index of the correct option, starting at 0, or a list of indexes when several must be picked. `note` is the comment shown after answering and `aside` is an optional line under the question |
-| His photo | `public/img/shkar-reveal.webp` is the photo in the altar scene; `public/img/shkar.png` is used on the Until Dawn and FIFA cards |
+| His photo | `public/img/shkar-reveal.webp` is the photo in the altar scene; `public/img/shkar.webp` is used on the Until Dawn and FIFA cards |
 | Quote notes | The `FILES` section in `public/index.html` |
 | Card stats, Until Dawn section text | `public/index.html` |
 
