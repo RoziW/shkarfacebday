@@ -20,9 +20,9 @@
   },
   {
     "q": "Who does Noori hang around with the most?",
-    "options": ["The dev team lead", "The media team lead", "The DevOps team lead", "The NOC/SOC team lead"],
+    "options": ["The dev team lead", "The media team lead", "The DevOps deputy team lead", "The NOC/SOC team lead"],
     "answer": 3,
-    "note": "The NOC/SOC team lead. Bas frya akawe blle achm bolai kak samal!! Sorry przha, u were a close 3rd 👀"
+    "note": "The NOC/SOC team lead. Bas frya akawe blle achm bolai kak samal!! Sorry przha, you were a close 2nd 👀"
   },
   {
     "q": "When did Noori make his first ever git commit?",
