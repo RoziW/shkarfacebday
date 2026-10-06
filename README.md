@@ -15,7 +15,7 @@ bun run dev   # http://localhost:3000, reloads on change
 
 | What | Where |
 | --- | --- |
-| Trivia questions (7) | `public/questions.json`. `answer` is the index of the correct option, starting at 0 |
+| Trivia questions (5) | `public/questions.json`. `answer` is the index of the correct option, starting at 0 |
 | His photo | Replace `public/img/shkar.png` (keep the name, or update `index.html`) |
 | Personal notes | The `FILES` section in `public/index.html` |
 | Card stats, Until Dawn section text | `public/index.html` |

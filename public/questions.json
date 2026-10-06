@@ -23,15 +23,5 @@
     "q": "PLACEHOLDER 5: Question five goes here",
     "options": ["Option A", "Option B", "Option C", "Option D"],
     "answer": 0
-  },
-  {
-    "q": "PLACEHOLDER 6: Question six goes here",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "answer": 0
-  },
-  {
-    "q": "PLACEHOLDER 7: Question seven goes here",
-    "options": ["Option A", "Option B", "Option C", "Option D"],
-    "answer": 0
   }
 ]

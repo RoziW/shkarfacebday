@@ -55,7 +55,7 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 .re-logo { margin: 0; line-height: .95; position: relative; }
 .re-logo-top {
   display: block; font-family: var(--f-fifa); font-weight: 700;
-  font-size: clamp(4rem, 17vw, 11rem); letter-spacing: .08em;
+  font-size: clamp(3rem, min(17vw, 26vh), 11rem); letter-spacing: .08em;
   color: var(--blood);
   text-shadow: 0 0 30px rgba(179,18,27,.55), 0 4px 0 var(--blood-dark);
   animation: flicker 6s infinite;
@@ -186,7 +186,7 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 
 /* ---------- GitHub ---------- */
 .gh { background: var(--gh-bg); color: var(--gh-text); font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
-.gh-wrap { max-width: 56rem; margin: 0 auto; display: grid; gap: 1.25rem; }
+.gh-wrap { max-width: 56rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .gh-repo { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: 1.25rem; color: #4493f8; }
 .gh-repo b { font-weight: 600; }
 .gh-book { color: var(--gh-muted); }
@@ -195,6 +195,7 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 .gh-box { background: var(--gh-box); border: 1px solid var(--gh-border); border-radius: .4rem; padding: 1rem 1.25rem; }
 .gh-box-title { margin: 0 0 .8rem; font-size: .95rem; }
 .gh-graph-scroll { overflow-x: auto; padding-bottom: .3rem; }
+.gh-graph-scroll, .gh-term pre { scrollbar-width: thin; scrollbar-color: #30363d transparent; }
 .gh-graph { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 3px; width: max-content; }
 .gh-graph i, .gh-legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
 .l0 { background: #161b22; outline: 1px solid rgba(240,246,252,.06); outline-offset: -1px; }
@@ -287,9 +288,10 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
    starts on the graveyard and pans left, following the bullet through the wall. */
 .shot {
   --gap: 30vw; --fade: 42vw;
-  --stage-h: max(100svh, calc(100vw / 1.339)); /* altar image height when it covers the view */
-  padding: 0; height: 520vh; background: #000;
+  --stage-h: max(100vh, calc(100vw / 1.339)); /* altar image height when it covers the view */
+  padding: 0; height: 640vh; background: #000;
 }
+@supports (height: 100svh) { .shot { --stage-h: max(100svh, calc(100vw / 1.339)); } }
 /* Blood running down from the title screen over the top of the scene. The drip
    shapes are drawn by app.js and lengthen as the page scrolls. */
 .bleed { position: absolute; top: -1px; left: 0; right: 0; height: 62vh; z-index: 6; pointer-events: none; }
@@ -325,35 +327,40 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 .shot-balloon { position: absolute; left: 50%; top: 66%; translate: -50% calc(var(--stage-h) * -.095); z-index: 2; display: flex; flex-direction: column; align-items: center; transition: transform .25s ease, opacity .25s ease; }
 .shot-balloon-body {
   width: calc(var(--stage-h) * .15); height: calc(var(--stage-h) * .19); border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
-  background: radial-gradient(circle at 32% 28%, #ff6b6b, var(--blood) 45%, var(--blood-dark));
-  display: grid; place-items: center; font-family: var(--f-fifa); font-weight: 700; color: rgba(255,255,255,.85); font-size: calc(var(--stage-h) * .034); letter-spacing: .1em;
-  box-shadow: inset -10px -14px 30px rgba(0,0,0,.35), 0 0 40px rgba(0,0,0,.6);
-  animation: bob 3s ease-in-out infinite;
+  background: radial-gradient(circle at 32% 26%, #7a2228 0%, #3a0a0e 28%, #14030a 60%, #050102 100%);
+  box-shadow: inset -10px -14px 30px rgba(0,0,0,.6), 0 0 45px rgba(150,12,22,.45), 0 0 90px rgba(0,0,0,.75);
+  animation: bob 3s ease-in-out infinite, omen 2.8s ease-in-out infinite;
 }
-.shot-balloon-string { width: 2px; height: calc(var(--stage-h) * .12); background: linear-gradient(#bbb, transparent); }
+.shot-balloon-string { width: 2px; height: calc(var(--stage-h) * .12); background: linear-gradient(#5a4a40, transparent); }
 @keyframes bob { 50% { transform: translateY(-10px) rotate(2deg); } }
+@keyframes omen { 50% { box-shadow: inset -10px -14px 30px rgba(0,0,0,.6), 0 0 70px rgba(190,16,28,.7), 0 0 90px rgba(0,0,0,.75); } }
 .shot-balloon.popped { transform: scale(1.6); opacity: 0; }
+/* Darkens the room around the photo while it appears; opacity is set from app.js. */
+.shot-veil { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 56%, transparent 12%, rgba(0,0,0,.88) 55%); }
+/* The reveal is driven by scrolling, so it cannot be skipped: app.js sets --reveal
+   from 0 to 1 and the negative delay moves the paused animation to that point. */
 .shot-photo {
   --rise: calc(var(--stage-h) * -.222); /* from the balloon's spot up to the figure's chest */
   position: absolute; left: 50%; top: 66%; translate: -50% -50%; z-index: 2;
   width: calc(var(--stage-h) * .21); height: calc(var(--stage-h) * .21); max-width: none; object-fit: cover; border-radius: 50%;
   border: 3px solid #d8b25a; box-shadow: 0 0 0 6px rgba(0,0,0,.45), 0 0 70px rgba(255,190,90,.6);
-  opacity: 0; transition: opacity .3s ease;
+  opacity: 0;
+  animation: photo-rise 1s linear both paused, photo-glow 3.5s ease-in-out infinite;
+  animation-delay: calc(var(--reveal, 0) * -1s), 0s;
 }
-/* Materialises out of the candle haze where the balloon was, then slowly levitates above the altar. */
+/* Materialises out of the candle haze where the balloon was, then levitates above the altar. */
 @keyframes photo-rise {
   0%   { opacity: 0; transform: translateY(0) scale(.8); filter: blur(16px) brightness(2.4) sepia(1); }
-  20%  { opacity: .8; transform: translateY(0) scale(.95); filter: blur(6px) brightness(1.6) sepia(.7); }
-  26%  { opacity: .45; }
-  34%  { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) brightness(1.1) sepia(.3); }
+  26%  { opacity: .8; transform: translateY(0) scale(.95); filter: blur(6px) brightness(1.6) sepia(.7); }
+  33%  { opacity: .45; }
+  46%  { opacity: 1; transform: translateY(0) scale(1); filter: blur(0) brightness(1.1) sepia(.3); animation-timing-function: ease-in-out; }
   100% { opacity: 1; transform: translateY(var(--rise)) scale(1); filter: blur(0) brightness(1) sepia(0); }
 }
 @keyframes photo-glow { 50% { box-shadow: 0 0 0 6px rgba(0,0,0,.45), 0 0 110px rgba(255,200,110,.95); } }
-.shot-reveal { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: 4vh 1rem 12vh; text-align: center; background: linear-gradient(rgba(0,0,0,.85), transparent); opacity: 0; transition: opacity .6s ease .2s; }
-.shot-left.on .shot-photo { animation: photo-rise 4s ease-in-out forwards, photo-glow 3.5s ease-in-out 4s infinite; }
-.shot-left.on .shot-reveal { opacity: 1; }
-.shot-reveal-small { color: #d8b25a; letter-spacing: .45em; margin: 0; font-size: .85rem; }
-.shot-reveal-big { margin: .3rem 0 0; font-family: var(--f-re); font-size: clamp(1.2rem, 3.6vw, 2.2rem); color: #eee; line-height: 1.15; text-shadow: 0 2px 12px #000; }
+.shot-reveal { position: absolute; top: 0; left: 0; right: 0; z-index: 2; padding: min(4vh, 2.5rem) 1rem 12vh; text-align: center; background: linear-gradient(rgba(0,0,0,.85), transparent); opacity: 0; transition: opacity .6s ease; }
+.shot-left.named .shot-reveal { opacity: 1; }
+.shot-reveal-small { color: #d8b25a; letter-spacing: .45em; margin: 0; font-size: clamp(.7rem, min(1vw, 2.6vh), 1.1rem); }
+.shot-reveal-big { margin: .3rem 0 0; font-family: var(--f-re); font-size: clamp(1.2rem, min(2.6vw, 5.5vh), 3.6rem); color: #eee; line-height: 1.15; text-shadow: 0 2px 12px #000; }
 .shot-reveal-big span { font-family: var(--f-fifa); font-weight: 700; color: #e0222d; font-size: 1.7em; letter-spacing: .08em; text-shadow: 0 0 25px rgba(179,18,27,.8), 0 2px 10px #000; }
 .shot-flash, .shot-breach { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
 .shot-flash {
@@ -376,7 +383,8 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
   border-radius: 3px 60% 60% 3px / 3px 50% 50% 3px;
 }
 .shot-pop { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
-.shot-pop i { position: absolute; width: 8px; height: 14px; background: var(--blood); border-radius: 2px; animation: shard .7s ease-out forwards; }
+.shot-pop i { position: absolute; width: 8px; height: 14px; background: #2a0508; border-radius: 2px; animation: shard .7s ease-out forwards; }
+.shot-pop i:nth-child(odd) { background: var(--blood-dark); }
 @keyframes shard { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
@@ -384,7 +392,7 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
   .shot-sticky { position: static; height: auto; }
   .shot-track { flex-direction: column-reverse; width: 100%; transform: none; }
   .shot-left, .shot-right { width: 100%; height: 100svh; }
-  .shot-gap, .shot-wall, .shot-balloon, .shot-bullet, .shot-flash, .shot-breach, .shot-caption { display: none; }
-  .shot-photo { opacity: 1; transform: translateY(var(--rise)); }
+  .shot-gap, .shot-wall, .shot-veil, .shot-balloon, .shot-bullet, .shot-flash, .shot-breach, .shot-caption { display: none; }
+  .shot-photo { animation: none; opacity: 1; transform: translateY(var(--rise)); }
   .shot-reveal { opacity: 1; }
 }

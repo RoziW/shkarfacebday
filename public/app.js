@@ -94,7 +94,7 @@ function show(name) {
 }
 
 function setCondition() {
-  const [label, color] = misses >= 4 ? ["DANGER", "#d32f2f"] : misses >= 2 ? ["CAUTION", "#e3b341"] : ["FINE", "#39d353"];
+  const [label, color] = misses >= 3 ? ["DANGER", "#d32f2f"] : misses >= 2 ? ["CAUTION", "#e3b341"] : ["FINE", "#39d353"];
   $("ecg-label").textContent = label;
   statusBox.style.setProperty("--ecg", color);
 }
@@ -132,7 +132,7 @@ function answer(choice) {
 function finish() {
   const ratio = score / questions.length;
   const [rank, msg] =
-    ratio === 1 ? ["S", "Perfect run. You clearly paid attention in his lectures."] :
+    ratio === 1 ? ["S", "Perfect run. You clearly paid attention during the internship."] :
     ratio >= 0.7 ? ["A", "Excellent. Shkar would approve this pull request."] :
     ratio >= 0.4 ? ["B", "Not bad, but your pipeline has a few failing tests."] :
     ["C", "You died. Go re-read the documentation and try again."];
@@ -275,12 +275,29 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
   const leon = $("shot-leon"), balloon = $("shot-balloon"), wall = $("shot-wall");
   const caption = section.querySelector(".shot-caption");
   const flash = $("shot-flash"), breach = $("shot-breach"), bullet = $("shot-bullet"), pop = $("shot-pop");
+  const veil = $("shot-veil");
   const MUZZLE = { x: 0.265, y: 0.355 }; // muzzle position as a fraction of the Leon image
   const TARGET = { x: 0.5, y: 0.66 }; // balloon centre as a fraction of the altar image (matches the CSS)
-  const FIRE = 0.1, PAN_START = 0.16, HIT = 0.74;
+  // Scroll timeline (fractions of the section): fire, pan, hit, then the reveal
+  // plays out with further scrolling and is held until the section ends.
+  const FIRE = 0.08, PAN_START = 0.13, HIT = 0.58, REVEAL_END = 0.88;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   let popped = false, ticking = false;
+  let revealTarget = 0, revealShown = 0, revealing = false, celebrated = false, first = true;
+
+  // The reveal eases towards the scroll position so wheel steps do not make it jump.
+  function stepReveal() {
+    revealShown += (revealTarget - revealShown) * 0.14;
+    if (Math.abs(revealTarget - revealShown) < 0.002) revealShown = revealTarget;
+    altar.style.setProperty("--reveal", revealShown.toFixed(4));
+    veil.style.opacity = Math.sin(Math.PI * Math.min(1, revealShown * 1.15)) * 0.9;
+    altar.classList.toggle("named", revealShown > 0.55);
+    if (revealShown >= 0.995 && !celebrated) { celebrated = true; confetti(1800); }
+    if (revealShown < 0.8) celebrated = false;
+    if (revealShown !== revealTarget) requestAnimationFrame(stepReveal);
+    else revealing = false;
+  }
 
   function burst(x, y) {
     pop.style.transform = `translate(${x}px, ${y}px)`;
@@ -298,7 +315,7 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
   function update() {
     ticking = false;
     const rect = section.getBoundingClientRect();
-    const p = clamp(-rect.top / (rect.height - window.innerHeight));
+    const p = clamp(-rect.top / (rect.height - sticky.offsetHeight));
     const vw = sticky.clientWidth;
 
     // The view starts on the graveyard (right end of the track) and pans left to the altar.
@@ -343,10 +360,13 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
     if (hit !== popped) {
       popped = hit;
       balloon.classList.toggle("popped", hit);
-      altar.classList.toggle("on", hit);
-      if (hit) { burst(bx, by); confetti(1200); }
+      if (hit) burst(bx, by);
       else pop.replaceChildren();
     }
+
+    revealTarget = clamp((p - HIT) / (REVEAL_END - HIT));
+    if (first) { first = false; revealShown = revealTarget; stepReveal(); } // e.g. a reload part-way down the page
+    else if (!revealing && revealTarget !== revealShown) { revealing = true; requestAnimationFrame(stepReveal); }
   }
 
   const schedule = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
