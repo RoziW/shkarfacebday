@@ -200,3 +200,81 @@ function frame(now) {
 
 new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { threshold: 0.4 })
   .observe(document.querySelector(".finale"));
+
+/* ---------- RE: the shot (scroll-driven) ---------- */
+(function theShot() {
+  const section = document.getElementById("shot");
+  if (!section || reduceMotion) return;
+  const track = $("shot-track"), leon = $("shot-leon"), balloon = $("shot-balloon");
+  const caption = section.querySelector(".shot-caption");
+  const flash = $("shot-flash"), bullet = $("shot-bullet"), pop = $("shot-pop"), reveal = $("shot-reveal");
+  const MUZZLE = { x: 0.27, y: 0.385 }; // muzzle position as a fraction of the Leon image
+  const FIRE = 0.1, PAN_START = 0.18, HIT = 0.72;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  let popped = false, ticking = false;
+
+  function burst(x, y) {
+    pop.style.transform = `translate(${x}px, ${y}px)`;
+    pop.replaceChildren();
+    for (let i = 0; i < 18; i++) {
+      const s = document.createElement("i");
+      const a = (i / 18) * Math.PI * 2, d = 80 + Math.random() * 120;
+      s.style.setProperty("--dx", `${Math.cos(a) * d}px`);
+      s.style.setProperty("--dy", `${Math.sin(a) * d}px`);
+      s.style.setProperty("--rot", `${Math.random() * 720 - 360}deg`);
+      pop.appendChild(s);
+    }
+  }
+
+  function update() {
+    ticking = false;
+    const rect = section.getBoundingClientRect();
+    const p = clamp(-rect.top / (rect.height - window.innerHeight));
+    const vw = track.offsetWidth / 2;
+
+    const pan = -vw * clamp((p - PAN_START) / (HIT - PAN_START));
+    track.style.setProperty("--pan", `${pan}px`);
+
+    const mx = leon.offsetLeft + leon.offsetWidth * MUZZLE.x;
+    const my = leon.offsetTop + leon.offsetHeight * MUZZLE.y;
+    const bx = vw + balloon.offsetLeft + balloon.offsetWidth / 2;
+    const by = balloon.offsetTop + balloon.firstElementChild.offsetHeight / 2;
+
+    caption.style.visibility = p < FIRE ? "visible" : "hidden";
+
+    // Muzzle flash and recoil right after firing.
+    const f = clamp(1 - Math.abs(p - FIRE - 0.015) / 0.025);
+    flash.style.opacity = f;
+    flash.style.transform = `translate(${mx + pan}px, ${my}px) scale(${0.6 + f * 0.6})`;
+    leon.style.setProperty("--recoil", `${-f * 14}px`);
+
+    // Bullet travels from the muzzle to the balloon.
+    const t = clamp((p - FIRE) / (HIT - FIRE));
+    const inFlight = p > FIRE && p < HIT;
+    bullet.style.opacity = inFlight ? 1 : 0;
+    if (inFlight) {
+      const x = lerp(mx, bx, t) + pan, y = lerp(my, by, t);
+      const angle = Math.atan2(by - my, bx - mx);
+      // The trail grows from the muzzle instead of appearing at full length.
+      const trail = Math.min(vw * 0.34, Math.hypot(bx - mx, by - my) * t + 18);
+      bullet.style.width = `${trail}px`;
+      bullet.style.transform = `translate(${x - trail}px, ${y}px) rotate(${angle}rad)`;
+    }
+
+    const hit = p >= HIT;
+    if (hit !== popped) {
+      popped = hit;
+      balloon.classList.toggle("popped", hit);
+      reveal.classList.toggle("on", hit);
+      if (hit) { burst(bx + pan, by); confetti(1200); }
+      else pop.replaceChildren();
+    }
+  }
+
+  const schedule = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  leon.addEventListener("load", schedule);
+  update();
+})();

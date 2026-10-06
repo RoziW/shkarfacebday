@@ -250,3 +250,69 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; translate: none; }
 }
+
+/* ---------- RE: the shot (scroll-driven) ---------- */
+.shot { padding: 0; height: 450vh; background: #000; }
+.shot-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.shot-track { --pan: 0px; display: flex; width: 200vw; height: 100%; transform: translateX(var(--pan)); will-change: transform; }
+.shot-left, .shot-right { width: 100vw; height: 100%; position: relative; flex: none; }
+.shot-left { background: radial-gradient(ellipse at 25% 55%, #1c1410 0%, #000 65%); }
+.shot-leon {
+  --recoil: 0px;
+  position: absolute; bottom: 0; left: max(2vw, 1rem);
+  height: min(92%, 160vw); width: auto; max-width: none;
+  clip-path: inset(12px 3px 3px 3px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 50%, transparent), linear-gradient(transparent 2%, #000 15%, #000 85%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 50%, transparent), linear-gradient(transparent 2%, #000 15%, #000 85%, transparent);
+  mask-composite: intersect;
+  transform: translate(var(--recoil), calc(var(--recoil) * -.5));
+}
+.shot-caption { position: absolute; right: 6vw; bottom: 8vh; margin: 0; color: #888; letter-spacing: .3em; font-size: .85rem; animation: blink 1.6s steps(1) infinite; }
+.shot-right { background: radial-gradient(ellipse at 50% 50%, #1a0204 0%, #000 70%); display: grid; place-items: center; }
+.shot-flash {
+  position: absolute; width: 14rem; height: 14rem; left: 0; top: 0; margin: -7rem 0 0 -7rem;
+  background: radial-gradient(circle, #fff 0%, #ffe28a 18%, rgba(255,140,40,.55) 38%, transparent 65%);
+  opacity: 0; pointer-events: none; mix-blend-mode: screen;
+}
+.shot-bullet {
+  position: absolute; left: 0; top: 0; width: 34vw; height: 6px; margin-top: -3px;
+  transform-origin: right center; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,210,120,.08) 40%, rgba(255,220,150,.7) 92%, #ffe9b0 100%);
+  border-radius: 3px; filter: drop-shadow(0 0 6px rgba(255,190,90,.9));
+}
+.shot-bullet::after {
+  content: ""; position: absolute; right: -14px; top: -3px; width: 18px; height: 12px;
+  background: linear-gradient(#f4d27a, #b8862b); border-radius: 2px 50% 50% 2px;
+}
+.shot-balloon { position: absolute; display: flex; flex-direction: column; align-items: center; transition: transform .25s ease, opacity .25s ease; }
+.shot-balloon-body {
+  width: 9rem; height: 11rem; border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+  background: radial-gradient(circle at 32% 28%, #ff6b6b, var(--blood) 45%, var(--blood-dark));
+  display: grid; place-items: center; font-family: var(--f-fifa); font-weight: 700; color: rgba(255,255,255,.85); font-size: 1.8rem; letter-spacing: .1em;
+  box-shadow: inset -10px -14px 30px rgba(0,0,0,.35);
+  animation: bob 3s ease-in-out infinite;
+}
+.shot-balloon-string { width: 2px; height: 8rem; background: linear-gradient(#aaa, transparent); }
+@keyframes bob { 50% { transform: translateY(-12px) rotate(2deg); } }
+.shot-balloon.popped { transform: scale(1.6); opacity: 0; }
+.shot-pop {
+  position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none;
+}
+.shot-pop i { position: absolute; width: 8px; height: 14px; background: var(--blood); border-radius: 2px; animation: shard .7s ease-out forwards; }
+@keyframes shard { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+.shot-reveal { text-align: center; opacity: 0; transform: scale(.92); transition: opacity .6s ease .15s, transform .6s ease .15s; padding: 0 1rem; }
+.shot-reveal.on { opacity: 1; transform: none; }
+.shot-reveal img { width: min(16rem, 55vw); aspect-ratio: 1; object-fit: cover; margin: 0 auto 1rem; border-radius: 50%; border: 3px solid var(--blood); box-shadow: 0 0 40px rgba(179,18,27,.5); }
+.shot-reveal-small { color: var(--blood); letter-spacing: .4em; margin: 0; font-size: .85rem; }
+.shot-reveal-big { margin: .4rem 0 0; font-family: var(--f-re); font-size: clamp(1.6rem, 5vw, 3rem); color: #ddd; line-height: 1.15; }
+.shot-reveal-big span { font-family: var(--f-fifa); font-weight: 700; color: var(--blood); font-size: 1.6em; letter-spacing: .08em; text-shadow: 0 0 25px rgba(179,18,27,.55); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shot { height: auto; }
+  .shot-sticky { position: static; height: auto; }
+  .shot-track { flex-direction: column; width: 100%; transform: none; }
+  .shot-left, .shot-right { width: 100%; height: 100svh; }
+  .shot-balloon, .shot-bullet, .shot-flash, .shot-caption { display: none; }
+  .shot-reveal { opacity: 1; transform: none; }
+}
