@@ -4,17 +4,22 @@
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- RE typewriter ---------- */
-function typewriter(el) {
-  const text = el.dataset.typewriter || "";
-  if (reduceMotion) { el.textContent = text; return; }
-  let i = 0;
-  const tick = () => {
-    el.textContent = text.slice(0, ++i);
-    if (i < text.length) setTimeout(tick, 45 + Math.random() * 50);
-  };
-  setTimeout(tick, 700);
-}
-document.querySelectorAll("[data-typewriter]").forEach(typewriter);
+// Types the subject file one line after another.
+(async function typewriter() {
+  const lines = [...document.querySelectorAll("[data-typewriter]")];
+  if (reduceMotion) { lines.forEach((el) => { el.textContent = el.dataset.typewriter; }); return; }
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  await wait(700);
+  for (const [i, el] of lines.entries()) {
+    el.classList.add("typing");
+    for (const ch of el.dataset.typewriter) {
+      el.textContent += ch;
+      await wait(40 + Math.random() * 50);
+    }
+    await wait(350);
+    if (i < lines.length - 1) el.classList.remove("typing");
+  }
+})();
 
 /* ---------- reveal on scroll ---------- */
 const revealTargets = document.querySelectorAll(
