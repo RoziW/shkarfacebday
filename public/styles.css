@@ -254,22 +254,20 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 /* ---------- RE: the shot (scroll-driven) ---------- */
 .shot { padding: 0; height: 450vh; background: #000; }
 .shot-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.shot-track { --pan: 0px; display: flex; width: 200vw; height: 100%; transform: translateX(var(--pan)); will-change: transform; }
+.shot-track { --pan: -100vw; display: flex; width: 200vw; height: 100%; transform: translateX(var(--pan)); will-change: transform; }
 .shot-left, .shot-right { width: 100vw; height: 100%; position: relative; flex: none; }
-.shot-left { background: radial-gradient(ellipse at 25% 55%, #1c1410 0%, #000 65%); }
+.shot-left { background: radial-gradient(ellipse at 50% 50%, #1a0204 0%, #000 70%); display: grid; place-items: center; }
+.shot-right { background: radial-gradient(ellipse at 70% 55%, #24160d 0%, #000 65%); }
 .shot-leon {
   --recoil: 0px;
-  position: absolute; bottom: 0; left: max(2vw, 1rem);
-  height: min(92%, 160vw); width: auto; max-width: none;
-  clip-path: inset(12px 3px 3px 3px);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 50%, transparent), linear-gradient(transparent 2%, #000 15%, #000 85%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 50%, transparent), linear-gradient(transparent 2%, #000 15%, #000 85%, transparent);
-  mask-composite: intersect;
-  transform: translate(var(--recoil), calc(var(--recoil) * -.5));
+  position: absolute; bottom: 0; right: 0;
+  height: min(96%, 140vw); width: auto; max-width: none;
+  -webkit-mask-image: linear-gradient(#000 82%, transparent);
+  mask-image: linear-gradient(#000 82%, transparent);
+  filter: drop-shadow(0 0 40px rgba(0,0,0,.8));
+  transform: translate(var(--recoil), calc(var(--recoil) * -.4));
 }
-.shot-caption { position: absolute; right: 6vw; bottom: 8vh; margin: 0; color: #888; letter-spacing: .3em; font-size: .85rem; animation: blink 1.6s steps(1) infinite; }
-.shot-right { background: radial-gradient(ellipse at 50% 50%, #1a0204 0%, #000 70%); display: grid; place-items: center; }
+.shot-caption { position: absolute; left: 6vw; bottom: 8vh; margin: 0; color: #888; letter-spacing: .3em; font-size: .85rem; animation: blink 1.6s steps(1) infinite; }
 .shot-flash {
   position: absolute; width: 14rem; height: 14rem; left: 0; top: 0; margin: -7rem 0 0 -7rem;
   background: radial-gradient(circle, #fff 0%, #ffe28a 18%, rgba(255,140,40,.55) 38%, transparent 65%);
@@ -311,7 +309,7 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 @media (prefers-reduced-motion: reduce) {
   .shot { height: auto; }
   .shot-sticky { position: static; height: auto; }
-  .shot-track { flex-direction: column; width: 100%; transform: none; }
+  .shot-track { flex-direction: column-reverse; width: 100%; transform: none; }
   .shot-left, .shot-right { width: 100%; height: 100svh; }
   .shot-balloon, .shot-bullet, .shot-flash, .shot-caption { display: none; }
   .shot-reveal { opacity: 1; transform: none; }
