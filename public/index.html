@@ -18,6 +18,7 @@
   <section id="title" class="re-title">
     <div class="re-noise" aria-hidden="true"></div>
     <div class="re-vignette" aria-hidden="true"></div>
+    <div class="re-pool" aria-hidden="true"></div>
     <p class="re-file-tag">DEPARTMENT OF INFORMATION TECHNOLOGY · DEVOPS DIVISION</p>
     <h1 class="re-logo">
       <span class="re-logo-top">SHKAR</span>
@@ -30,6 +31,13 @@
 
   <!-- ============ RESIDENT EVIL: THE SHOT (scroll-driven) ============ -->
   <section id="shot" class="shot">
+    <div class="bleed" aria-hidden="true">
+      <svg id="bleed-svg">
+        <defs><linearGradient id="bleed-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a0408"/><stop offset="1" stop-color="#9c0f18"/></linearGradient></defs>
+        <path id="bleed-shadow" fill="#000" fill-opacity=".45" transform="translate(3 5)"/>
+        <path id="bleed-path" fill="url(#bleed-grad)"/>
+      </svg>
+    </div>
     <div class="shot-sticky" id="shot-sticky">
       <div class="shot-track" id="shot-track">
         <div class="shot-left" id="shot-altar">

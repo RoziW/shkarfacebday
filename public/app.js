@@ -196,6 +196,77 @@ function frame(now) {
 new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { threshold: 0.4 })
   .observe(document.querySelector(".finale"));
 
+/* ---------- blood running down from the title into the next scene ---------- */
+(function bleed() {
+  const box = document.querySelector(".bleed");
+  if (!box) return;
+  const svg = $("bleed-svg"), grad = $("bleed-grad"), paths = [$("bleed-path"), $("bleed-shadow")];
+  const EDGE = 12; // thickness of the pooled edge the drips hang from
+  const n = (v) => Math.round(v * 10) / 10;
+  let drips = [], W = 0, H = 0, ticking = false;
+
+  // Seeded, so the drips keep their shape between frames and reloads.
+  function rng(seed) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function layout() {
+    W = box.clientWidth; H = box.clientHeight;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    grad.setAttribute("y2", H);
+    const rand = rng(11);
+    drips = [];
+    let x = 0, prev = 0;
+    while (true) {
+      const r = 3 + rand() * rand() * 12; // mostly thin, a few fat
+      const q = r * 1.6 + 4; // fillet where the drip joins the edge
+      x += prev + r + q + 8 + rand() * Math.min(80, W * 0.06); // tighter on narrow screens
+      if (x + r + q > W) break;
+      const len = H * (rand() < 0.24 ? 0.45 + rand() * 0.45 : 0.05 + rand() * 0.24);
+      drips.push({ x, r, q, len, speed: 1 + rand() * 1.5 });
+      prev = r + q;
+    }
+    draw();
+  }
+
+  function draw() {
+    ticking = false;
+    const top = box.getBoundingClientRect().top;
+    // 0 while the title fills the screen, 1 once it has scrolled away.
+    const g = reduceMotion ? 1 : Math.min(1, Math.max(0, 1 - top / window.innerHeight));
+    let d = `M0,0V${EDGE}`;
+    for (const k of drips) {
+      const { x, r, q } = k, R = r * 1.3;
+      const L = k.len * Math.min(1, 0.1 + g * k.speed), y = EDGE + L;
+      if (L < R * 3 + q) { // too short for a teardrop yet: just a bulge
+        d += `L${n(x - r - q)},${EDGE}Q${n(x)},${n(EDGE + L * 2)} ${n(x + r + q)},${EDGE}`;
+        continue;
+      }
+      d += `L${n(x - r - q)},${EDGE}Q${n(x - r)},${EDGE} ${n(x - r)},${n(EDGE + q)}`
+        + `C${n(x - r * 0.75)},${n(EDGE + L * 0.55)} ${n(x - R)},${n(y - R * 2.4)} ${n(x - R)},${n(y - R)}`
+        + `A${n(R)},${n(R)} 0 0 0 ${n(x + R)},${n(y - R)}`
+        + `C${n(x + R)},${n(y - R * 2.4)} ${n(x + r * 0.75)},${n(EDGE + L * 0.55)} ${n(x + r)},${n(EDGE + q)}`
+        + `Q${n(x + r)},${EDGE} ${n(x + r + q)},${EDGE}`;
+    }
+    d += `L${W},${EDGE}V0Z`;
+    for (const p of paths) p.setAttribute("d", d);
+  }
+
+  const schedule = () => {
+    const r = box.getBoundingClientRect();
+    if (ticking || r.top > window.innerHeight || r.bottom < 0) return;
+    ticking = true; requestAnimationFrame(draw);
+  };
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", layout);
+  layout();
+})();
+
 /* ---------- RE: the shot (scroll-driven) ---------- */
 (function theShot() {
   const section = document.getElementById("shot");
@@ -257,7 +328,7 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
     if (inFlight) {
       const angle = Math.atan2(by - my, bx - mx);
       // The trail grows from the muzzle instead of appearing at full length.
-      const trail = Math.min(vw * 0.34, Math.hypot(bx - mx, by - my) * t + 18);
+      const trail = Math.min(vw * 0.34, Math.hypot(bx - mx, by - my) * t + 28);
       bullet.style.width = `${trail}px`;
       bullet.style.transform = `translate(${x - trail}px, ${y}px) rotate(${angle}rad)`;
     }
