@@ -289,17 +289,25 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 
 /* ---------- RE files ---------- */
 .re-files { background: linear-gradient(#050505, #120304); }
+.re-files .section-title { margin-bottom: .6rem; }
+.re-files-lede { text-align: center; color: #b9a48c; margin: 0 0 2.5rem; letter-spacing: .08em; }
 .re-section-title { font-family: var(--f-re); color: var(--blood); font-size: clamp(1.5rem, 5vw, 2.2rem); }
-.re-files-grid { max-width: 56rem; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.5rem; }
+.re-files-grid { max-width: 56rem; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 2rem 1.5rem; }
 .re-file {
   background: linear-gradient(#efe6cf, #d9caa5); color: #222;
-  padding: 1.75rem 1.5rem; box-shadow: 0 15px 40px rgba(0,0,0,.6);
-  position: relative;
+  padding: 1.5rem 1.5rem 1.25rem; box-shadow: 0 15px 40px rgba(0,0,0,.6);
+  position: relative; display: flex; flex-direction: column;
 }
-.re-file:nth-child(odd) { transform: rotate(-.8deg); } .re-file:nth-child(even) { transform: rotate(.9deg); }
+.re-file:nth-child(4n+1) { transform: rotate(-.9deg); } .re-file:nth-child(4n+2) { transform: rotate(.8deg); }
+.re-file:nth-child(4n+3) { transform: rotate(.6deg); } .re-file:nth-child(4n) { transform: rotate(-.7deg); }
 .re-file::before { content: ""; position: absolute; top: -10px; left: 50%; width: 5rem; height: 1.3rem; transform: translateX(-50%) rotate(-2deg); background: rgba(220,210,170,.75); }
-.re-file-head { text-align: center; text-decoration: underline; margin-top: 0; font-size: 1.1rem; }
-.re-file-sign { text-align: right; margin-bottom: 0; }
+.re-file-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin: 0; padding-bottom: .5rem; border-bottom: 1px solid rgba(60,40,20,.35); font-size: 1.05rem; }
+.re-file-head span { font-size: .72rem; letter-spacing: .3em; color: #6b5a4c; white-space: nowrap; }
+.re-file-kind { margin: .7rem 0 0; font-size: .7rem; letter-spacing: .3em; color: var(--blood-dark); }
+.re-file blockquote { margin: .5rem 0 1rem; padding-left: 2.1rem; position: relative; font-size: clamp(1.15rem, 3.6vw, 1.4rem); line-height: 1.35; overflow-wrap: anywhere; flex: 1; }
+.re-file blockquote::before { content: "\201C"; position: absolute; left: -.1rem; top: -.55rem; font-family: Georgia, serif; font-size: 3.4rem; line-height: 1; color: var(--blood); }
+.re-file-obs blockquote::before { content: "\25B8"; font-size: 1.6rem; top: .05rem; left: .2rem; }
+.re-file-sign { text-align: right; margin: 0; color: #4a3a2a; }
 
 /* ---------- trivia ---------- */
 .trivia { background: radial-gradient(ellipse at center, #1b0d06 0%, #050302 70%); }
