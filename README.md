@@ -1,6 +1,6 @@
 # shkarfacebday
 
-A birthday tribute site for Shkar, Head of DevOps at the Department of Information Technology. It's themed after Resident Evil, Red Dead Redemption, FIFA and GitHub, and ends with a trivia game.
+A birthday tribute site for Shkar, Head of DevOps at the Department of Information Technology. It's themed after Resident Evil, Until Dawn, FIFA and GitHub, and ends with a trivia game.
 
 Built with [Bun](https://bun.sh). There are no runtime dependencies.
 
@@ -18,7 +18,7 @@ bun run dev   # http://localhost:3000, reloads on change
 | Trivia questions (7) | `public/questions.json`. `answer` is the index of the correct option, starting at 0 |
 | His photo | Replace `public/img/shkar.png` (keep the name, or update `index.html`) |
 | Personal notes | The `FILES` section in `public/index.html` |
-| Card stats, wanted poster text | `public/index.html` |
+| Card stats, Until Dawn section text | `public/index.html` |
 
 ## Security
 

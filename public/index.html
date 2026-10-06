@@ -8,7 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@400;600;700&family=Rye&family=Special+Elite&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Oswald:wght@400;600;700&family=Cinzel:wght@400;700&family=Special+Elite&display=swap">
   <link rel="stylesheet" href="/styles.css">
   <script src="/app.js" defer></script>
 </head>
@@ -30,53 +30,98 @@
 
   <!-- ============ RESIDENT EVIL: THE SHOT (scroll-driven) ============ -->
   <section id="shot" class="shot">
-    <div class="shot-sticky">
+    <div class="shot-sticky" id="shot-sticky">
       <div class="shot-track" id="shot-track">
-        <div class="shot-left">
-          <div class="shot-balloon" id="shot-balloon" aria-hidden="true">
-            <span class="shot-balloon-body">HBD</span>
-            <span class="shot-balloon-string"></span>
+        <div class="shot-left" id="shot-altar">
+          <div class="shot-stage" id="shot-stage">
+            <img class="shot-bg" src="/img/altar.webp" alt="" width="2200" height="1643">
+            <div class="shot-balloon" id="shot-balloon" aria-hidden="true">
+              <span class="shot-balloon-body">HBD</span>
+              <span class="shot-balloon-string"></span>
+            </div>
+            <img class="shot-photo" src="/img/shkar.png" alt="Shkar" width="467" height="455">
           </div>
-          <div class="shot-reveal" id="shot-reveal">
-            <img src="/img/shkar.png" alt="Shkar" width="467" height="455">
+          <div class="shot-reveal">
             <p class="shot-reveal-small">MISSION COMPLETE</p>
-            <p class="shot-reveal-big">HAPPY BIRTHDAY,<br><span>SHKAR</span></p>
+            <p class="shot-reveal-big">HAPPY BIRTHDAY, <span>SHKAR</span></p>
           </div>
         </div>
+        <div class="shot-gap" aria-hidden="true"></div>
         <div class="shot-right">
+          <img class="shot-bg" src="/img/graveyard.webp" alt="" width="2200" height="1368">
           <img class="shot-leon" id="shot-leon" src="/img/leon.webp" alt="Leon aiming his pistol" width="1208" height="1800">
           <p class="shot-caption">◂ Scroll to fire</p>
         </div>
+        <div class="shot-wall" id="shot-wall" aria-hidden="true"></div>
       </div>
       <div class="shot-flash" id="shot-flash" aria-hidden="true"></div>
+      <div class="shot-breach" id="shot-breach" aria-hidden="true"></div>
       <div class="shot-bullet" id="shot-bullet" aria-hidden="true"></div>
       <div class="shot-pop" id="shot-pop" aria-hidden="true"></div>
     </div>
   </section>
 
-  <!-- ============ RED DEAD: WANTED POSTER ============ -->
-  <section id="wanted" class="rdr">
-    <div class="rdr-poster">
-      <p class="rdr-head">WANTED</p>
-      <p class="rdr-sub">ALIVE &amp; CELEBRATED</p>
-      <div class="rdr-photo">
-        <img src="/img/shkar.png" alt="Portrait of Shkar" width="467" height="455">
-      </div>
-      <p class="rdr-name">SHKAR</p>
-      <p class="rdr-alias">a.k.a. “The Pipeline Whisperer”</p>
-      <div class="rdr-crimes">
-        <p>FOR THE FOLLOWING CRIMES:</p>
-        <ul>
-          <li>Being far too kind to his students</li>
-          <li>Knowing the answer before we finish the question</li>
-          <li>Keeping production alive against all odds</li>
-          <li>Carrying the whole DevOps department on his back</li>
+  <!-- ============ UNTIL DAWN: BUTTERFLY EFFECT ============ -->
+  <section id="dawn" class="ud">
+    <svg class="ud-defs" aria-hidden="true"><symbol id="butterfly" viewBox="0 0 64 48"><path d="M32 20C36 6 54 0 60 6C65 12 58 24 34 25ZM34 26C48 26 54 34 50 41C46 47 37 42 33 29ZM32 20C28 6 10 0 4 6C-1 12 6 24 30 25ZM30 26C16 26 10 34 14 41C18 47 27 42 31 29ZM30.6 17h2.8v18h-2.8Z"/></symbol></svg>
+    <div class="ud-snow" aria-hidden="true"></div>
+
+    <header class="ud-head">
+      <svg class="ud-butterfly" viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg>
+      <h2 class="ud-title">BUTTERFLY EFFECT</h2>
+      <p class="ud-tagline">The smallest act of kindness can change the course of a whole career.</p>
+    </header>
+
+    <div class="ud-grid">
+      <article class="ud-card">
+        <div class="ud-photo">
+          <img src="/img/shkar.png" alt="Portrait of Shkar" width="467" height="455">
+          <span class="ud-status">ALIVE</span>
+        </div>
+        <p class="ud-name">SHKAR</p>
+        <p class="ud-role">Head of DevOps · Department of Information Technology</p>
+        <p class="ud-traits">BRILLIANT · PATIENT · KIND</p>
+
+        <p class="ud-sub">TRAITS</p>
+        <ul class="ud-bars">
+          <li><span>HONEST</span><b class="ud-bar"><i></i></b></li>
+          <li><span>CHARITABLE</span><b class="ud-bar"><i></i></b></li>
+          <li><span>FUNNY</span><b class="ud-bar"><i></i></b></li>
+          <li><span>BRAVE</span><b class="ud-bar"><i></i></b></li>
+          <li><span>PATIENT</span><b class="ud-bar"><i></i></b></li>
+          <li><span>CURIOUS</span><b class="ud-bar"><i></i></b></li>
+        </ul>
+
+        <p class="ud-sub">RELATIONSHIPS</p>
+        <ul class="ud-bars">
+          <li><span>HIS STUDENTS</span><b class="ud-bar"><i></i></b></li>
+          <li><span>DEVOPS TEAM</span><b class="ud-bar"><i></i></b></li>
+          <li><span>PRODUCTION</span><b class="ud-bar"><i></i></b></li>
+        </ul>
+      </article>
+
+      <div class="ud-side">
+        <div class="ud-effects">
+          <p class="ud-sub">BUTTERFLY EFFECT UPDATE</p>
+          <ol>
+            <li><span class="ud-cause">He explained Kubernetes one more time.</span><span class="ud-result">Two students finally understood it.</span></li>
+            <li><span class="ud-cause">He said there are no stupid questions.</span><span class="ud-result">We never stopped asking them.</span></li>
+            <li><span class="ud-cause">He trusted us with a real pipeline.</span><span class="ud-result">We became engineers.</span></li>
+          </ol>
+        </div>
+
+        <p class="ud-sub">TOTEMS FOUND</p>
+        <ul class="ud-totems">
+          <li class="t-death"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>DEATH</b><span>For every bug that crosses his path.</span></li>
+          <li class="t-danger"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>DANGER</b><span>Someone deploys on a Friday.</span></li>
+          <li class="t-loss"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>LOSS</b><span>None foreseen. He keeps backups.</span></li>
+          <li class="t-guidance"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>GUIDANCE</b><span>Follow him and the pipeline turns green.</span></li>
+          <li class="t-fortune"><svg viewBox="0 0 64 48" aria-hidden="true"><use href="#butterfly"/></svg><b>FORTUNE</b><span>A very happy birthday lies ahead.</span></li>
         </ul>
       </div>
-      <p class="rdr-reward">REWARD <span>$999,999</span> &amp; ONE BIRTHDAY CAKE</p>
-      <p class="rdr-office">Issued by the Sheriff's Office, Dept. of Information Technology</p>
     </div>
-    <p class="rdr-honor" aria-hidden="true">HONOR <span class="rdr-honor-bar"><span></span></span> MAX</p>
+
+    <p class="ud-end">SHKAR SURVIVED UNTIL DAWN<span>…and one more year. Your choices mattered to us.</span></p>
   </section>
 
   <!-- ============ FIFA: ULTIMATE TEAM CARD ============ -->

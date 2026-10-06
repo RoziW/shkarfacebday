@@ -17,7 +17,7 @@ document.querySelectorAll("[data-typewriter]").forEach(typewriter);
 
 /* ---------- reveal on scroll ---------- */
 const revealTargets = document.querySelectorAll(
-  ".rdr-poster, .fifa-stage, .gh-box, .gh-term, .re-file, .trivia-box, .section-title"
+  ".ud-head, .ud-card, .ud-side, .ud-end, .fifa-stage, .gh-box, .gh-term, .re-file, .trivia-box, .section-title"
 );
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
@@ -27,11 +27,6 @@ const observer = new IntersectionObserver((entries) => {
   }
 }, { threshold: 0.15 });
 revealTargets.forEach((el) => { el.classList.add("reveal"); observer.observe(el); });
-
-const honor = document.querySelector(".rdr-honor");
-new IntersectionObserver(([e], obs) => {
-  if (e.isIntersecting) { honor.classList.add("on"); obs.disconnect(); }
-}, { threshold: 0.5 }).observe(honor);
 
 /* ---------- FIFA card tilt ---------- */
 const card = document.querySelector(".fifa-card");
@@ -205,11 +200,13 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
 (function theShot() {
   const section = document.getElementById("shot");
   if (!section || reduceMotion) return;
-  const track = $("shot-track"), leon = $("shot-leon"), balloon = $("shot-balloon");
+  const sticky = $("shot-sticky"), track = $("shot-track"), altar = $("shot-altar"), stage = $("shot-stage");
+  const leon = $("shot-leon"), balloon = $("shot-balloon"), wall = $("shot-wall");
   const caption = section.querySelector(".shot-caption");
-  const flash = $("shot-flash"), bullet = $("shot-bullet"), pop = $("shot-pop"), reveal = $("shot-reveal");
+  const flash = $("shot-flash"), breach = $("shot-breach"), bullet = $("shot-bullet"), pop = $("shot-pop");
   const MUZZLE = { x: 0.265, y: 0.355 }; // muzzle position as a fraction of the Leon image
-  const FIRE = 0.1, PAN_START = 0.18, HIT = 0.72;
+  const TARGET = { x: 0.5, y: 0.66 }; // balloon centre as a fraction of the altar image (matches the CSS)
+  const FIRE = 0.1, PAN_START = 0.16, HIT = 0.74;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   let popped = false, ticking = false;
@@ -231,31 +228,33 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
     ticking = false;
     const rect = section.getBoundingClientRect();
     const p = clamp(-rect.top / (rect.height - window.innerHeight));
-    const vw = track.offsetWidth / 2;
+    const vw = sticky.clientWidth;
 
-    // Start on the right half (Leon) and pan left towards the balloon.
-    const pan = -vw * (1 - clamp((p - PAN_START) / (HIT - PAN_START)));
-    track.style.setProperty("--pan", `${pan}px`);
-
-    const mx = vw + leon.offsetLeft + leon.offsetWidth * MUZZLE.x;
-    const my = leon.offsetTop + leon.offsetHeight * MUZZLE.y;
-    const bx = balloon.offsetLeft + balloon.offsetWidth / 2;
-    const by = balloon.offsetTop + balloon.firstElementChild.offsetHeight / 2;
-
+    // The view starts on the graveyard (right end of the track) and pans left to the altar.
+    const panned = clamp((p - PAN_START) / (HIT - PAN_START));
+    track.style.setProperty("--pan", `${-(track.offsetWidth - vw) * (1 - panned)}px`);
+    wall.style.opacity = clamp(Math.sin(Math.PI * panned) * 4);
     caption.style.visibility = p < FIRE ? "visible" : "hidden";
 
     // Muzzle flash and recoil right after firing.
     const f = clamp(1 - Math.abs(p - FIRE - 0.015) / 0.025);
-    flash.style.opacity = f;
-    flash.style.transform = `translate(${mx + pan}px, ${my}px) scale(${0.6 + f * 0.6})`;
     leon.style.setProperty("--recoil", `${f * 14}px`);
+
+    // Everything below is in on-screen coordinates, measured after the pan is applied.
+    const sr = sticky.getBoundingClientRect(), lr = leon.getBoundingClientRect();
+    const gr = stage.getBoundingClientRect(), wr = wall.getBoundingClientRect();
+    const mx = lr.left - sr.left + lr.width * MUZZLE.x, my = lr.top - sr.top + lr.height * MUZZLE.y;
+    const bx = gr.left - sr.left + gr.width * TARGET.x, by = gr.top - sr.top + gr.height * TARGET.y;
+
+    flash.style.opacity = f;
+    flash.style.transform = `translate(${mx}px, ${my}px) scale(${0.6 + f * 0.6})`;
 
     // Bullet travels from the muzzle to the balloon.
     const t = clamp((p - FIRE) / (HIT - FIRE));
     const inFlight = p > FIRE && p < HIT;
+    const x = lerp(mx, bx, t), y = lerp(my, by, t);
     bullet.style.opacity = inFlight ? 1 : 0;
     if (inFlight) {
-      const x = lerp(mx, bx, t) + pan, y = lerp(my, by, t);
       const angle = Math.atan2(by - my, bx - mx);
       // The trail grows from the muzzle instead of appearing at full length.
       const trail = Math.min(vw * 0.34, Math.hypot(bx - mx, by - my) * t + 18);
@@ -263,12 +262,18 @@ new IntersectionObserver(([e]) => { if (e.isIntersecting) confetti(3500); }, { t
       bullet.style.transform = `translate(${x - trail}px, ${y}px) rotate(${angle}rad)`;
     }
 
+    // Sparks as the bullet punches through the middle of the wall.
+    const wallX = wr.left - sr.left + wr.width / 2;
+    const b = inFlight ? clamp(1 - Math.abs(x - wallX) / (vw * 0.07)) : 0;
+    breach.style.opacity = b;
+    breach.style.transform = `translate(${x}px, ${y}px) scale(${0.5 + b * 0.7})`;
+
     const hit = p >= HIT;
     if (hit !== popped) {
       popped = hit;
       balloon.classList.toggle("popped", hit);
-      reveal.classList.toggle("on", hit);
-      if (hit) { burst(bx + pan, by); confetti(1200); }
+      altar.classList.toggle("on", hit);
+      if (hit) { burst(bx, by); confetti(1200); }
       else pop.replaceChildren();
     }
   }
