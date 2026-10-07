@@ -51,9 +51,11 @@ if (!reduceMotion) {
 }
 
 /* ---------- GitHub contribution graph spelling "HBD ♥" ---------- */
-(function buildGraph() {
+// A full year is 53 columns, which does not fit on a phone, so the graph is
+// rebuilt with only as many weeks as the box can show, keeping the message centred.
+(function contributionGraph() {
   const graph = document.getElementById("gh-graph");
-  const COLS = 53, ROWS = 7;
+  const ROWS = 7;
   const glyphs = {
     H: ["101", "101", "111", "101", "101"],
     B: ["110", "101", "110", "101", "110"],
@@ -61,26 +63,43 @@ if (!reduceMotion) {
     "♥": ["01010", "11111", "11111", "01110", "00100"],
   };
   const word = ["H", "B", "D", " ", "♥"];
-  const lit = new Set();
   const width = word.reduce((w, ch) => w + (ch === " " ? 1 : glyphs[ch][0].length) + 1, -1);
-  let col = Math.floor((COLS - width) / 2);
-  for (const ch of word) {
-    if (ch === " ") { col += 2; continue; }
-    const g = glyphs[ch];
-    g.forEach((row, r) => [...row].forEach((bit, c) => { if (bit === "1") lit.add(`${col + c},${r + 1}`); }));
-    col += g[0].length + 1;
-  }
-  const frag = document.createDocumentFragment();
-  for (let c = 0; c < COLS; c++) {
-    for (let r = 0; r < ROWS; r++) {
-      const cell = document.createElement("i");
-      const on = lit.has(`${c},${r}`);
-      const level = on ? (Math.random() < 0.5 ? 4 : 3) : (Math.random() < 0.1 ? 1 : 0);
-      cell.className = `l${level}`;
-      frag.appendChild(cell);
+  let built = 0;
+
+  function build(cols) {
+    const lit = new Set();
+    let col = Math.floor((cols - width) / 2);
+    for (const ch of word) {
+      if (ch === " ") { col += 2; continue; }
+      const g = glyphs[ch];
+      g.forEach((row, r) => [...row].forEach((bit, c) => { if (bit === "1") lit.add(`${col + c},${r + 1}`); }));
+      col += g[0].length + 1;
     }
+    const frag = document.createDocumentFragment();
+    for (let c = 0; c < cols; c++) {
+      for (let r = 0; r < ROWS; r++) {
+        const cell = document.createElement("i");
+        const on = lit.has(`${c},${r}`);
+        const level = on ? (Math.random() < 0.5 ? 4 : 3) : (Math.random() < 0.1 ? 1 : 0);
+        cell.className = `l${level}`;
+        frag.appendChild(cell);
+      }
+    }
+    graph.replaceChildren(frag);
+    built = cols;
   }
-  graph.appendChild(frag);
+
+  function fit() {
+    const style = getComputedStyle(graph);
+    const cell = parseFloat(style.getPropertyValue("--cell")), gap = parseFloat(style.getPropertyValue("--gap"));
+    const room = graph.parentElement.clientWidth;
+    const cols = Math.max(width + 2, Math.min(53, Math.floor((room + gap) / (cell + gap))));
+    if (cols !== built) build(cols);
+  }
+
+  fit();
+  let timer = 0;
+  window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(fit, 120); });
 })();
 
 /* ---------- Trivia ---------- */

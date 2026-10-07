@@ -261,8 +261,10 @@ section, footer { padding: clamp(4rem, 10vw, 7rem) 1rem; position: relative; }
 .gh-box-title { margin: 0 0 .8rem; font-size: .95rem; }
 .gh-graph-scroll { overflow-x: auto; padding-bottom: .3rem; }
 .gh-graph-scroll, .gh-term pre { scrollbar-width: thin; scrollbar-color: #30363d transparent; }
-.gh-graph { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 11px); grid-auto-columns: 11px; gap: 3px; width: max-content; }
+.gh-graph { --cell: 11px; --gap: 3px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, var(--cell)); grid-auto-columns: var(--cell); gap: var(--gap); width: max-content; margin: 0 auto; }
 .gh-graph i, .gh-legend i { width: 11px; height: 11px; border-radius: 2px; display: inline-block; }
+.gh-graph i { width: var(--cell); height: var(--cell); }
+@media (max-width: 480px) { .gh-graph { --cell: 9px; --gap: 2px; } }
 .l0 { background: #161b22; outline: 1px solid rgba(240,246,252,.06); outline-offset: -1px; }
 .l1 { background: #0e4429; } .l2 { background: #006d32; } .l3 { background: #26a641; } .l4 { background: #39d353; }
 .gh-legend { display: flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: .75rem; color: var(--gh-muted); margin: .6rem 0 0; }
