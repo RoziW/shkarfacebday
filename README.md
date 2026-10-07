@@ -42,13 +42,20 @@ The server listens on `127.0.0.1` by default, so it isn't reachable from outside
 
 ## Deploying with HTTPS
 
-1. Buy the domain and point its DNS `A`/`AAAA` records at the server.
-2. Put the real domain into `Caddyfile` in place of `example.com`.
-3. On the server:
+The site is hosted on a Contabo server at `169.58.187.193` under `shkarface.com`.
+
+1. **DNS (Namecheap):** two `A` records, `@` and `www`, both pointing at `169.58.187.193`.
+2. **On the server** (as the user that will run it; the unit file assumes `rozyar`):
    ```sh
-   bun run start             # app on 127.0.0.1:3000
-   caddy run --config Caddyfile
+   curl -fsSL https://bun.sh/install | bash          # Bun
+   sudo apt install -y caddy                         # Caddy (Debian/Ubuntu)
+   git clone git@github.com:RoziW/shkarfacebday.git ~/shkarfacebday
+   cd ~/shkarfacebday && ~/.bun/bin/bun install
+   sudo cp deploy/shkarfacebday.service /etc/systemd/system/
+   sudo systemctl daemon-reload && sudo systemctl enable --now shkarfacebday
+   sudo cp Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
    ```
-   Caddy gets a Let's Encrypt certificate automatically, renews it, and redirects HTTP to HTTPS.
+   Ports 80 and 443 must be open in the server firewall. Caddy gets a Let's Encrypt certificate automatically, renews it, and redirects HTTP to HTTPS. The app itself listens only on `127.0.0.1:3000`.
+3. **Updating:** `cd ~/shkarfacebday && git pull && sudo systemctl restart shkarfacebday`.
 
 If you'd rather terminate TLS in Bun directly, set `TLS_CERT` and `TLS_KEY` to certificate file paths, plus `HOST=0.0.0.0` and `PORT=443`.
